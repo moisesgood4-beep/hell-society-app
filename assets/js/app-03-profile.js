@@ -64,6 +64,57 @@
   $('fileClose').addEventListener('click', function(){ $('fileBackdrop').classList.remove('open'); history.pushState({view:'list'}, '', '/'); });
   $('fileBackdrop').addEventListener('click', function(e){ if(e.target===this){ this.classList.remove('open'); history.pushState({view:'list'}, '', '/'); } });
 
+  /**
+   * Vista mínima para perfiles baneados (vistos por otra persona): solo
+   * fondo/foto en gris, el username, y "No disponible". Nada de bio,
+   * stats, publicaciones, muro, insignias, comunidades ni botones de
+   * seguir/mensajear/admin.
+   */
+  function renderBannedProfilePlaceholder(p){
+    $('profileModalTitle').textContent = '@' + p.username;
+
+    var avatarEl = $('profileAvatar');
+    avatarEl.style.backgroundImage = '';
+    avatarEl.textContent = '';
+    avatarEl.style.filter = 'grayscale(100%)';
+    avatarEl.style.background = '#555';
+
+    var bannerEl = $('profileBanner');
+    bannerEl.style.backgroundImage = '';
+    bannerEl.style.filter = 'grayscale(100%)';
+    bannerEl.style.background = '#3a3a3a';
+
+    $('profileName').innerHTML = escapeHtml(p.username);
+    $('profileName').style.color = '';
+    $('profileHandle').textContent = '@' + p.username;
+    $('profileMeta').textContent = 'No disponible';
+    $('profileOnline').hidden = true;
+    $('profileStatusDot').hidden = true;
+
+    $('statFollowers').textContent = '';
+    $('statFollowing').textContent = '';
+    $('statVisits').textContent = '';
+
+    $('profileBioText').textContent = '';
+    $('profileLocationRow').hidden = true;
+    $('profileLocationText').hidden = true;
+
+    $('btnFollow').hidden = true;
+    $('btnMessageUser').hidden = true;
+    $('btnOpenSettings').hidden = true;
+    $('btnAdminBan').hidden = true;
+    $('btnOpenAdminPanel').hidden = true;
+    var btnAdminVerify = $('btnAdminVerify'); if(btnAdminVerify) btnAdminVerify.hidden = true;
+
+    var flagsWrap = $('profileFlags'); if(flagsWrap){ flagsWrap.innerHTML = ''; flagsWrap.hidden = true; }
+    var badgesWrap = $('profileBadges'); if(badgesWrap){ badgesWrap.innerHTML = ''; }
+    var communitiesStrip = $('profileCommunitiesStrip'); if(communitiesStrip){ communitiesStrip.innerHTML = ''; communitiesStrip.hidden = true; }
+    var factionWrap = $('factionFlagWrap'); if(factionWrap){ factionWrap.innerHTML = ''; }
+    var wallList = $('wallNotesList'); if(wallList){ wallList.innerHTML = ''; }
+    var wallWriteRow = $('wallWriteRow'); if(wallWriteRow){ wallWriteRow.hidden = true; }
+    var postsList = $('profilePostsList'); if(postsList){ postsList.innerHTML = ''; }
+  }
+
   function openProfile(userId){
     if(!currentUser) return;
     var uid = userId || currentUser.id;
@@ -103,6 +154,20 @@
 
       currentProfileUid = uid;
       currentProfileData = { username: p.username, avatar_url: p.avatar_url };
+
+      // Cuenta baneada, vista por otra persona: solo mostramos el
+      // nombre de usuario y "No disponible" — nada de bio, stats,
+      // publicaciones, muro, insignias, comunidades, ni botones de
+      // seguir/mensajear/admin. Ver renderBannedProfilePlaceholder.
+      if(p.banned && !isSelf){
+        renderBannedProfilePlaceholder(p);
+        if(p.username && !state.suppressPush) history.pushState({view:'profile', username:p.username}, '', '/perfiles/' + encodeURIComponent(p.username));
+        state.suppressPush = false;
+        $('profileBackdrop').classList.add('open');
+        document.body.classList.add('profile-open');
+        return;
+      }
+
       $('profileModalTitle').textContent = isSelf ? 'Tu perfil' : '@' + p.username;
       setAvatarEl($('profileAvatar'), p.username, p.avatar_url);
       loadProfileAvatarFrame(uid);

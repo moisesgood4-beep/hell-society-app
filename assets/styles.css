@@ -2702,33 +2702,62 @@
   }
   .sidebar.open{ transform:translateX(0); }
   .sidebar-backdrop.open{ display:block; }
-  .app-content{ padding-bottom:6.5rem; }
+  .app-content{ padding-bottom:7.5rem; }
 
+  /* Barra flotante tipo "dashboard": no toca los bordes de la pantalla,
+     es una píldora semi-transparente con blur (glass), y cada ícono
+     activo tiene un halo circular detrás — mismo lenguaje visual que
+     el resto de la app (--glass-1/2, --glass-border, --ember). */
   .bottom-nav{
-    position:fixed; bottom:0; left:0; right:0; z-index:20;
-    display:flex; align-items:center; justify-content:space-around;
-    background:rgba(7,6,10,.92);
-    backdrop-filter:blur(10px);
-    border-top:1px solid rgba(147,51,234,.14);
-    padding:.5rem 0 calc(.5rem + env(safe-area-inset-bottom));
+    position:fixed; left:50%; bottom:calc(1rem + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    z-index:20;
+    display:flex; align-items:center; justify-content:center; gap:.35rem;
+    width:calc(100% - 2rem); max-width:26rem;
+    background:linear-gradient(180deg, rgba(30,20,48,.6), rgba(15,10,24,.72));
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid var(--glass-border);
+    border-radius:999px;
+    padding:.55rem .6rem;
+    box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
   }
   .bottom-nav button{
+    position:relative;
+    flex:1 1 0;
     background:none; border:none; color:var(--ash);
-    display:flex; flex-direction:column; align-items:center; gap:.25rem;
-    font-family:'IBM Plex Mono',monospace; font-size:.62rem;
+    display:flex; flex-direction:column; align-items:center; gap:.2rem;
+    font-family:'IBM Plex Mono',monospace; font-size:.56rem;
     letter-spacing:.03em;
     cursor:pointer;
+    padding:.15rem 0;
+    transition:color .2s ease;
   }
-  .bottom-nav button svg{ width:19px; height:19px; }
-  .bottom-nav button.bn-active{ color:var(--ember); }
+  .bottom-nav button .bn-icon{
+    display:flex; align-items:center; justify-content:center;
+    width:2.1rem; height:2.1rem;
+    border-radius:50%;
+    background:transparent;
+    box-shadow:none;
+    transition:background .2s ease, box-shadow .2s ease;
+  }
+  .bottom-nav button svg{ width:18px; height:18px; position:relative; z-index:1; }
+  .bottom-nav button.bn-active{ color:var(--bone); }
+  .bottom-nav button.bn-active .bn-icon{
+    background:rgba(168,85,247,.18);
+    box-shadow:0 0 0 1px rgba(168,85,247,.35), 0 0 16px rgba(168,85,247,.55);
+  }
+  .bottom-nav button.bn-active .bn-label{ color:var(--ember); }
+
   .bottom-nav-fab{
-    background:var(--ember) !important;
+    flex:0 0 auto;
+    background:linear-gradient(160deg, var(--ember), var(--ember-dim)) !important;
     color:var(--void) !important;
-    width:2.6rem; height:2.6rem;
+    width:2.9rem; height:2.9rem;
     border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    margin-top:-1.2rem;
-    box-shadow:0 6px 18px rgba(147,51,234,.5);
+    margin:0 .15rem;
+    box-shadow:0 6px 18px rgba(147,51,234,.55), 0 0 0 4px rgba(168,85,247,.12);
   }
   .bottom-nav-fab svg{ width:20px; height:20px; }
 

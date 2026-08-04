@@ -150,7 +150,32 @@ const PROTECTED_COLUMNS = {
   community_members: { columns: ['role'], scope: 'community' },
 };
 
-async function assertColumnAuthorized(accessToken, userId, resource, payload) {
+/**
+ * Mira, con el cliente admin, qué community_id tiene la fila que se va
+ * a modificar (identificada por los mismos filtros `eq.` que ya trae el
+ * PATCH, normalmente `id=eq.<uuid>`). Solo se usa para decidir un
+ * true/false de autorización — el resultado nunca se devuelve al cliente.
+ */
+async function lookupCommunityIdForRow(resource, rawQuery) {
+  const table = RESOURCE_ALLOWLIST[resource]?.table;
+  if (!table) return null;
+  const query = sanitizeIncomingQuery(rawQuery);
+  query.select = 'community_id';
+  query.limit = 1;
+
+  const admin = getAdminClient();
+  let builder = admin.from(table).select('community_id').limit(1);
+  for (const [key, value] of Object.entries(query)) {
+    if (key === 'select' || key === 'limit') continue;
+    const raw = Array.isArray(value) ? value[0] : value;
+    const m = /^eq\.(.*)$/.exec(String(raw));
+    if (m) builder = builder.eq(key, m[1]);
+  }
+  const { data, error } = await builder.maybeSingle();
+  return !error && data ? data.community_id : null;
+}
+
+async function assertColumnAuthorized(accessToken, userId, resource, payload, rawQuery) {
   const rule = PROTECTED_COLUMNS[resource];
   if (!rule) return;
   const touched = rule.columns.filter((c) => Object.prototype.hasOwnProperty.call(payload || {}, c));
@@ -160,11 +185,12 @@ async function assertColumnAuthorized(accessToken, userId, resource, payload) {
   if (rule.scope === 'global') {
     allowed = await isGlobalAdmin(accessToken, userId);
   } else if (rule.scope === 'community') {
-    // payload puede no traer community_id en un PATCH filtrado por id de
-    // fila; en ese caso, denegamos por defecto (más estricto que
-    // adivinar). Las pantallas de admin de comunidad ya mandan
-    // community_id en el body cuando corresponde.
-    const communityId = payload && payload.community_id;
+    // La app real nunca manda community_id en el body de este PATCH
+    // (solo { role: nuevoRol } filtrado por id de la fila) — hay que
+    // averiguarlo mirando la fila que se está por modificar, con el
+    // cliente admin (esta consulta interna nunca se expone al cliente).
+    let communityId = payload && payload.community_id;
+    if (!communityId) communityId = await lookupCommunityIdForRow(resource, rawQuery);
     allowed = communityId ? await isCommunityStaff(accessToken, userId, communityId) : false;
   }
 
@@ -322,7 +348,7 @@ async function guardMembershipInsert(accessToken, userId, resource, payload) {
 /** UPDATE: PATCH /rest/v1/<tabla>?<filtros> */
 async function updateResource(accessToken, userId, resource, rawQuery, payload) {
   const cfg = assertAllowedResource(resource, 'update');
-  await assertColumnAuthorized(accessToken, userId, resource, payload);
+  await assertColumnAuthorized(accessToken, userId, resource, payload, rawQuery);
   const query = sanitizeIncomingQuery(rawQuery);
   return forwardToPostgrest({
     accessToken,
