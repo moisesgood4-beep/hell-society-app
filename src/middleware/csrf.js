@@ -18,8 +18,13 @@ const env = require('../config/env');
  *  3. requireCsrf compara cookie vs header con comparación de tiempo
  *     constante; si no coinciden, 403.
  *
- * No se aplica a GET/HEAD/OPTIONS (no mutan estado) ni a /api/login
- * (todavía no existe sesión/cookie previa en ese punto del flujo).
+ * No se aplica a GET/HEAD/OPTIONS (no mutan estado). SÍ se aplica a
+ * /api/login (y a /api/register, /api/refresh, /api/logout): aunque
+ * todavía no exista sesión, el frontend (assets/js/api-client.js,
+ * apiFetchInner) ya pide el token de /api/csrf-token automáticamente
+ * antes de CUALQUIER POST/PUT/PATCH/DELETE, login incluido, así que
+ * exigirlo ahí también es gratis y cierra un vector de CSRF sobre el
+ * propio formulario de login (fijación de sesión / login CSRF).
  */
 
 const CSRF_COOKIE = 'csrf-token';

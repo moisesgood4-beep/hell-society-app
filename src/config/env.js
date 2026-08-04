@@ -41,6 +41,15 @@ const env = {
   SUPABASE_SECRET_KEY: required('SUPABASE_SECRET_KEY'),
   SUPABASE_JWKS_URL: required('SUPABASE_JWKS_URL'),
   SUPABASE_JWT_ISSUER: optional('SUPABASE_JWT_ISSUER', undefined),
+  // Secreto legacy (HS256) de Supabase Auth -- Project Settings → API →
+  // JWT Settings ("JWT Secret"), o Project Settings → JWT Keys →
+  // "Legacy JWT Secret" si ya visitaste esa pantalla. Si tu proyecto NO
+  // migró a "JWT Signing Keys" (firma asimétrica) -- que es la mayoría
+  // de los proyectos existentes -- esta variable es OBLIGATORIA para
+  // que requireAuth funcione: sin ella, cae a JWKS remoto, que en
+  // proyectos legacy no publica ninguna clave y rechaza todo. Ver
+  // src/middleware/auth.js.
+  SUPABASE_JWT_SECRET: optional('SUPABASE_JWT_SECRET', null),
 
   ALLOWED_ORIGINS: required('ALLOWED_ORIGIN')
     .split(',')

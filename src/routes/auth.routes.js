@@ -37,7 +37,11 @@ function setSessionCookies(reply, session) {
 // URL fija (env.PUBLIC_APP_URL), NUNCA derivada del header Host de la
 // petición: un Host falsificado no debe poder decidir a dónde
 // redirigimos al navegador (open redirect / host header injection).
-function getFrontendOrigin() {
+// eslint-disable-next-line no-unused-vars -- firma intencional: se
+// llama como getFrontendOrigin(request) en varios lugares por si algún
+// día hace falta variar el origen según la petición, pero HOY es fijo
+// a propósito (ver comentario arriba de la función).
+function getFrontendOrigin(_request) {
   return env.PUBLIC_APP_URL;
 }
 
