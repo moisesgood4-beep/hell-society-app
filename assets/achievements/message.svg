@@ -1,0 +1,53 @@
+<svg viewBox="0 0 128 152" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg-message" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#2a1245"/>
+      <stop offset="55%" stop-color="#15101f"/>
+      <stop offset="100%" stop-color="#0a0713"/>
+    </radialGradient>
+    <linearGradient id="ring-message" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e9baff"/>
+      <stop offset="45%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="ribbon-message" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7e22ce"/>
+      <stop offset="100%" stop-color="#2a1245"/>
+    </linearGradient>
+    <filter id="glow-message" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- ribbon tails -->
+  <polygon points="46,96 46,148 64,138 82,148 82,96" fill="url(#ribbon-message)"/>
+  <polygon points="46,96 46,148 64,138 64,96" fill="#000" opacity=".18"/>
+
+  <!-- outer glow ring -->
+  <circle cx="64" cy="60" r="54" fill="url(#bg-message)" stroke="url(#ring-message)" stroke-width="3.4"/>
+  <circle cx="64" cy="60" r="54" fill="none" stroke="#f1ecfa" stroke-opacity=".08" stroke-width="1"/>
+
+  <!-- gem ticks around the ring -->
+  <line x1="64.0" y1="10.0" x2="64.0" y2="14.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="89.0" y1="16.7" x2="87.0" y2="20.2" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="107.3" y1="35.0" x2="103.8" y2="37.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="114.0" y1="60.0" x2="110.0" y2="60.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="107.3" y1="85.0" x2="103.8" y2="83.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="89.0" y1="103.3" x2="87.0" y2="99.8" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="64.0" y1="110.0" x2="64.0" y2="106.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="39.0" y1="103.3" x2="41.0" y2="99.8" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="20.7" y1="85.0" x2="24.2" y2="83.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="14.0" y1="60.0" x2="18.0" y2="60.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="20.7" y1="35.0" x2="24.2" y2="37.0" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+  <line x1="39.0" y1="16.7" x2="41.0" y2="20.2" stroke="#e9baff" stroke-opacity=".35" stroke-width="1.4"/>
+
+  <!-- inner glass disc -->
+  <circle cx="64" cy="60" r="41" fill="#1e1430" fill-opacity=".55" stroke="#c8aaff" stroke-opacity=".28" stroke-width="1.2"/>
+
+  <g filter="url(#glow-message)" fill="none" stroke="#f1ecfa" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 42h60a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H60l-16 14V82H34a6 6 0 0 1-6-6V48a6 6 0 0 1 6-6Z" fill="none"/>
+        <line x1="44" y1="58" x2="84" y2="58"/>
+        <line x1="44" y1="68" x2="70" y2="68"/>
+  </g>
+</svg>

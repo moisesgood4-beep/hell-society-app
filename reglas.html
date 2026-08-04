@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reglamento // HELL SOCIETY</title>
+<link rel="icon" type="image/png" href="assets/logo-64.png">
+<link rel="apple-touch-icon" href="assets/logo-256.png">
+<meta name="theme-color" content="#0a0713">
+<meta name="description" content="Reglamento oficial de Hell Society: normas de convivencia, uso y moderación de la comunidad.">
+<meta property="og:title" content="Reglamento // HELL SOCIETY">
+<meta property="og:description" content="Normas de convivencia, uso y moderación de la comunidad.">
+<meta property="og:image" content="assets/logo-512.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Pirata+One&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0a0713;
+    --void-2:#15101f;
+    --ember:#a855f7;
+    --ember-dim:#7e22ce;
+    --crimson:#2a1245;
+    --ash:#a89bc4;
+    --bone:#f1ecfa;
+    --signal:#4f8f5b;
+    --danger:#f87171;
+    --glass-1:rgba(30,20,48,.55);
+    --glass-2:rgba(20,14,34,.72);
+    --glass-border:rgba(200,170,255,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (max-width:560px){ html{ font-size:14px; } }
+  @media (max-width:380px){ html{ font-size:13px; } }
+
+  body{
+    min-height:100%;
+    background:
+      radial-gradient(ellipse 80% 55% at 50% -10%, rgba(126,34,206,.28), transparent 60%),
+      var(--void);
+    color:var(--bone);
+    font-family:'IBM Plex Mono',monospace;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  body::-webkit-scrollbar{ display:none; width:0; height:0; }
+
+  .vignette{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(7,6,10,.5) 82%, rgba(7,6,10,.92) 100%);
+  }
+
+  a{ color:var(--ember); }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+    padding:.9rem 1.4rem;
+    background:rgba(10,7,19,.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--glass-border);
+  }
+  .topbar-brand{ display:flex; align-items:center; gap:.6rem; text-decoration:none; }
+  .topbar-brand img{ width:30px; height:30px; object-fit:contain; filter:drop-shadow(0 0 10px rgba(168,85,247,.5)); }
+  .topbar-brand-text{ font-family:'Sora',sans-serif; font-weight:800; font-size:.78rem; letter-spacing:.22em; color:var(--bone); }
+  .topbar-brand-text span{ color:var(--ember); }
+  .topbar-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ash); border:1px solid var(--glass-border); border-radius:999px; padding:.2rem .65rem;
+    display:none;
+  }
+  .menu-toggle{
+    background:rgba(255,255,255,.06); border:1px solid var(--glass-border); color:var(--bone);
+    border-radius:8px; padding:.5rem .8rem; font-family:'IBM Plex Mono',monospace; font-size:.72rem;
+    letter-spacing:.06em; cursor:pointer; display:none;
+  }
+
+  /* ---------- layout ---------- */
+  .layout{ position:relative; z-index:1; display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto; }
+
+  nav.toc{
+    position:sticky; top:64px; align-self:start; height:calc(100vh - 64px); overflow-y:auto;
+    padding:2rem 1.1rem 2.5rem 1.4rem;
+    border-right:1px solid var(--glass-border);
+    scrollbar-width:none;
+  }
+  nav.toc::-webkit-scrollbar{ display:none; }
+  nav.toc .toc-title{
+    font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ember); margin:0 0 .6rem;
+  }
+  nav.toc .toc-group{ margin-bottom:1.4rem; }
+  nav.toc ol{ list-style:none; }
+  nav.toc a{
+    display:block; color:var(--ash); text-decoration:none; font-size:.82rem;
+    padding:.32rem 0 .32rem .6rem; border-left:2px solid transparent; margin-left:-2px;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  nav.toc a:hover{ color:var(--bone); }
+  nav.toc a.active{ color:var(--ember); border-left-color:var(--ember); font-weight:600; }
+
+  main{ padding:0 2.6rem 6rem; min-width:0; position:relative; }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:4rem 0 2.6rem; border-bottom:1px solid var(--glass-border); margin-bottom:3rem; }
+  .hero-mark{ width:76px; height:76px; position:relative; margin-bottom:1.4rem; }
+  .hero-ring{
+    position:absolute; inset:-16px; border-radius:50%;
+    background:radial-gradient(circle, rgba(168,85,247,.5) 0%, rgba(168,85,247,0) 70%);
+    filter:blur(10px); animation:pulse 3.6s ease-in-out infinite; z-index:-1;
+  }
+  @keyframes pulse{ 0%,100%{opacity:.5; transform:scale(.94);} 50%{opacity:1; transform:scale(1.06);} }
+  .hero-mark img{ width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 0 16px rgba(168,85,247,.55)); }
+
+  .hero-eyebrow{ font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ash); margin-bottom:.9rem; }
+  .hero h1{
+    font-family:'Pirata One',serif; font-weight:400; letter-spacing:.02em;
+    font-size:clamp(2.6rem, 6vw, 4rem); line-height:1; color:var(--bone);
+    text-shadow:0 0 30px rgba(168,85,247,.35);
+    margin-bottom:1rem;
+  }
+  .hero h1 span{ color:var(--ember); }
+  .hero-sub{ font-family:'Sora',sans-serif; color:var(--ash); font-size:.98rem; max-width:56ch; margin-bottom:1.8rem; }
+  .hero-meta{ display:flex; flex-wrap:wrap; gap:.6rem; }
+  .meta-chip{
+    font-size:.7rem; letter-spacing:.04em; color:var(--ash);
+    background:var(--glass-1); border:1px solid var(--glass-border); border-radius:999px; padding:.4rem .85rem;
+  }
+  .meta-chip strong{ color:var(--bone); font-weight:600; }
+
+  /* ---------- section block ---------- */
+  section.block{ margin-bottom:3.2rem; scroll-margin-top:84px; }
+  .block-head{ display:flex; align-items:baseline; gap:.8rem; margin-bottom:1.3rem; }
+  .block-num{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:.08em; color:var(--ember); white-space:nowrap; }
+  .block-head h2{ font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:1.28rem; color:var(--bone); }
+
+  .lead{ font-family:'Sora',sans-serif; color:var(--ash); font-size:.9rem; max-width:64ch; margin-bottom:1.4rem; }
+
+  .glass-card{
+    background:var(--glass-1);
+    border:1px solid var(--glass-border);
+    border-radius:14px;
+    padding:1.4rem 1.6rem;
+    backdrop-filter:blur(8px);
+  }
+
+  /* Parte 1 quick rules */
+  .quick-list{ list-style:none; counter-reset:qr; display:flex; flex-direction:column; }
+  .quick-list li{
+    counter-increment:qr;
+    display:grid; grid-template-columns:2.1rem 1fr; gap:.9rem;
+    padding:.85rem 0; border-bottom:1px solid rgba(200,170,255,.12);
+  }
+  .quick-list li:last-child{ border-bottom:none; }
+  .quick-list li::before{
+    content:counter(qr, decimal-leading-zero);
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--ember); padding-top:.1rem;
+  }
+  .quick-list p{ font-family:'Sora',sans-serif; font-size:.88rem; color:var(--bone); line-height:1.6; }
+
+  /* Parte 2 articles */
+  .article{ display:flex; flex-direction:column; gap:.75rem; }
+  .article p{ font-family:'Sora',sans-serif; font-size:.9rem; color:var(--ash); line-height:1.7; max-width:74ch; }
+  .article p strong{ color:var(--bone); font-weight:600; }
+  .article .num{ font-family:'IBM Plex Mono',monospace; color:var(--ember); margin-right:.4rem; font-size:.85rem; }
+
+  .subsection{ margin:.2rem 0 0 1rem; padding-left:1rem; border-left:1px solid var(--glass-border); display:flex; flex-direction:column; gap:.75rem; }
+
+  .callout{
+    background:rgba(248,113,113,.08);
+    border:1px solid rgba(248,113,113,.4);
+    border-left:3px solid var(--danger);
+    border-radius:10px;
+    padding:1rem 1.2rem;
+    font-family:'Sora',sans-serif; font-size:.88rem; color:var(--bone); line-height:1.7;
+  }
+  .callout strong{ color:var(--danger); }
+
+  .sanctions{ list-style:none; display:flex; flex-direction:column; gap:.5rem; margin-top:.6rem; max-width:60ch; }
+  .sanctions li{ display:grid; grid-template-columns:1.6rem 1fr; gap:.6rem; font-family:'Sora',sans-serif; font-size:.88rem; color:var(--ash); }
+  .sanctions li span{ font-family:'IBM Plex Mono',monospace; color:var(--ember); }
+
+  .contact-grid{ display:flex; flex-direction:column; gap:1rem; margin-top:1rem; }
+  .contact-row dt{ font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ash); margin-bottom:.3rem; }
+  .contact-row dd{ font-family:'Sora',sans-serif; font-size:.92rem; color:var(--bone); }
+
+  .terminal-btn{
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; font-weight:600;
+    color:var(--void); background:var(--ember); border:1px solid var(--ember);
+    padding:.7rem 1.4rem; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:.5rem;
+    text-decoration:none; margin-top:.6rem;
+    transition:color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .terminal-btn::before{ content:'>'; opacity:.7; }
+  .terminal-btn:hover{ background:var(--void); color:var(--ember); box-shadow:0 0 22px rgba(147,51,234,.4); }
+
+  /* ---------- footer ---------- */
+  footer{ border-top:1px solid var(--glass-border); padding-top:2.4rem; margin-top:1rem; }
+  .signoff{ font-family:'Pirata One',serif; font-size:1.15rem; color:var(--ember); text-shadow:0 0 18px rgba(168,85,247,.4); }
+  .footer-fine{ margin-top:.9rem; font-size:.7rem; color:var(--ash); letter-spacing:.02em; line-height:1.8; }
+
+  @media (max-width:900px){
+    .layout{ grid-template-columns:1fr; }
+    nav.toc{
+      position:fixed; top:58px; left:0; right:0; bottom:0; height:auto; max-height:calc(100vh - 58px);
+      background:rgba(10,7,19,.98); border-right:none; padding:1.2rem 1.4rem 2.4rem;
+      transform:translateY(-115%); transition:transform .22s ease; z-index:39;
+    }
+    nav.toc.open{ transform:translateY(0); }
+    .menu-toggle{ display:inline-block; }
+    .topbar-tag{ display:none !important; }
+    main{ padding:0 1.3rem 4.5rem; }
+    .hero{ padding:2.6rem 0 2rem; }
+  }
+  @media (min-width:901px){ .topbar-tag{ display:inline-block; } }
+</style>
+</head>
+<body>
+
+<div class="vignette"></div>
+
+<div class="topbar">
+  <a class="topbar-brand" href="/">
+    <img src="assets/logo-v2.png" alt="Hell Society">
+    <span class="topbar-brand-text">HELL <span>SOCIETY</span></span>
+  </a>
+  <span class="topbar-tag">Reglamento oficial</span>
+  <button class="menu-toggle" id="menuToggle" aria-expanded="false">Índice</button>
+</div>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <div class="toc-group">
+      <div class="toc-title">Parte 1</div>
+      <ol><li><a href="#resumen">Resumen rápido</a></li></ol>
+    </div>
+    <div class="toc-group">
+      <div class="toc-title">Parte 2 — Formal</div>
+      <ol>
+        <li><a href="#s1">1. Objeto y aceptación</a></li>
+        <li><a href="#s2">2. Definiciones</a></li>
+        <li><a href="#s3">3. Requisitos de cuenta</a></li>
+        <li><a href="#s4">4. Normas de conducta</a></li>
+        <li><a href="#s5">5. Contenido prohibido</a></li>
+        <li><a href="#s6">6. Comunidades y grupos</a></li>
+        <li><a href="#s7">7. Mensajes y voz</a></li>
+        <li><a href="#s8">8. Roleplay</a></li>
+        <li><a href="#s9">9. Economía interna</a></li>
+        <li><a href="#s10">10. Propiedad intelectual</a></li>
+        <li><a href="#s11">11. Privacidad y datos</a></li>
+        <li><a href="#s12">12. Cuentas verificadas y Staff</a></li>
+        <li><a href="#s13">13. Moderación y apelaciones</a></li>
+        <li><a href="#s14">14. Reportes</a></li>
+        <li><a href="#s15">15. Contacto</a></li>
+        <li><a href="#s16">16. Modificaciones</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <div class="hero">
+      <div class="hero-mark"><div class="hero-ring"></div><img src="assets/logo-v2.png" alt="Hell Society"></div>
+      <p class="hero-eyebrow">Documento oficial de la comunidad</p>
+      <h1>Reglamento de <span>He11 Society</span></h1>
+      <p class="hero-sub">Normas de convivencia, uso y moderación aplicables al foro, las comunidades, los mensajes directos, la voz, el roleplay y la tienda de la plataforma.</p>
+      <div class="hero-meta">
+        <span class="meta-chip">Última actualización&nbsp; <strong>31 jul 2026</strong></span>
+        <span class="meta-chip">Vigente desde&nbsp; <strong>10 jun 2026</strong></span>
+        <span class="meta-chip">Aplica desde&nbsp; <strong>la creación de la cuenta</strong></span>
+      </div>
+    </div>
+
+    <!-- PARTE 1 -->
+    <section class="block" id="resumen">
+      <div class="block-head"><span class="block-num">PARTE 1</span><h2>Reglas básicas — resumen rápido</h2></div>
+      <p class="lead">Estas son las reglas esenciales, en lenguaje simple. La versión completa y formal está en la Parte 2 y es la que aplica en caso de duda o de sanción.</p>
+      <div class="glass-card">
+        <ol class="quick-list">
+          <li><p>Sé respetuoso. No se permiten insultos, acoso, humillaciones ni discurso de odio hacia otra persona o grupo.</p></li>
+          <li><p>Debes cumplir con la edad mínima permitida para usar la plataforma (ver Sección 3).</p></li>
+          <li><p>Está prohibido cualquier contenido sexual, violento o de explotación que involucre a menores de edad. Cero tolerancia, sin excepciones.</p></li>
+          <li><p>No se permite acoso, seguimiento no deseado, amenazas ni compartir datos privados de otra persona sin su consentimiento.</p></li>
+          <li><p>No se permite el spam, la publicidad no autorizada, las estafas ni los intentos de phishing.</p></li>
+          <li><p>Un usuario, una identidad real: no se permite suplantar a otra persona ni hacerse pasar por Staff.</p></li>
+          <li><p>El contenido de roleplay es ficción y debe quedar claro que lo es; no reemplaza el trato normal fuera de ese contexto.</p></li>
+          <li><p>Las Estrellas y el Coin son monedas internas. Su compra, uso o gasto implica aceptar las reglas económicas de la Sección 9. No hay reembolsos garantizados.</p></li>
+          <li><p>El Staff puede advertir, silenciar, suspender o cerrar cuentas que incumplan este reglamento, según la gravedad del caso.</p></li>
+          <li><p>Toda sanción puede apelarse siguiendo el proceso descrito en la Sección 13.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="hero-eyebrow" style="margin-bottom:.4rem;">Parte 2</div>
+    <h2 style="font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:1.6rem; color:var(--bone); margin-bottom:2.6rem;">Reglamento formal</h2>
+
+    <section class="block" id="s1">
+      <div class="block-head"><span class="block-num">SEC. 1</span><h2>Objeto y aceptación</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">1.1</span>Este reglamento («el Reglamento») establece las normas de conducta, contenido y funcionamiento de la aplicación He11 Society («la Plataforma»), incluyendo el foro, las comunidades, los mensajes directos, la voz, el roleplay, la tienda y cualquier otra función presente o futura.</p>
+        <p><span class="num">1.2</span>El uso de la Plataforma implica la aceptación total de este Reglamento. Quien no esté de acuerdo debe abstenerse de crear una cuenta o de seguir usándola.</p>
+        <p><span class="num">1.3</span>Este Reglamento se aplica junto con, y no reemplaza, los Términos de Servicio y la Política de Privacidad de la Plataforma, en caso de existir documentos separados para esos temas.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s2">
+      <div class="block-head"><span class="block-num">SEC. 2</span><h2>Definiciones</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">2.1</span><strong>Usuario:</strong> cualquier persona con una cuenta registrada.</p>
+        <p><span class="num">2.2</span><strong>Staff:</strong> personal con rol de administrador, moderador o equivalente, identificable por su insignia dentro de la Plataforma.</p>
+        <p><span class="num">2.3</span><strong>Contenido:</strong> todo texto, imagen, video, audio, marco, burbuja de chat, publicación, comentario, mensaje o cualquier otro material que un usuario suba, escriba o comparta.</p>
+        <p><span class="num">2.4</span><strong>Comunidad o Grupo:</strong> espacio creado dentro de la Plataforma por uno o varios usuarios, con normas internas propias siempre que no contradigan este Reglamento.</p>
+        <p><span class="num">2.5</span><strong>Roleplay:</strong> actividad de interpretación de personajes de ficción dentro de los espacios habilitados para ello.</p>
+        <p><span class="num">2.6</span><strong>Estrellas y Coin:</strong> monedas virtuales internas de la Plataforma, sin valor monetario fuera de ella salvo que se indique lo contrario expresamente.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s3">
+      <div class="block-head"><span class="block-num">SEC. 3</span><h2>Requisitos de la cuenta</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">3.1</span>Edad mínima general: la Plataforma no está destinada a menores de 15 años. Nadie por debajo de esa edad puede registrar una cuenta, sin excepción.</p>
+        <div class="subsection">
+          <p><span class="num">3.1.1</span>Edad mínima ampliada (19 años o más): las comunidades, grupos, salas de voz o secciones de la tienda marcadas como «solo adultos» o de temática madura requieren que el usuario tenga 19 años o más. El acceso a esas secciones queda restringido para cuentas de entre 15 y 18 años, aun cuando ya puedan usar el resto de la Plataforma con normalidad.</p>
+          <p><span class="num">3.1.2</span>Si la legislación del país del usuario exige una edad mínima mayor a la establecida en 3.1 o 3.1.1, prevalece siempre la edad mínima más alta.</p>
+        </div>
+        <p><span class="num">3.2</span>Una cuenta corresponde a una sola persona. Se prohíbe crear cuentas múltiples para evadir sanciones, manipular votaciones, acumular recompensas indebidamente o engañar a otros usuarios.</p>
+        <p><span class="num">3.3</span>Los datos proporcionados al registrarse (usuario, correo y cualquier otro dato solicitado) deben ser veraces. El nombre de usuario no puede suplantar a una persona real, a una marca o al Staff.</p>
+        <p><span class="num">3.4</span>El usuario es responsable de mantener segura su contraseña y de toda actividad realizada desde su cuenta, salvo que demuestre un acceso no autorizado por terceros.</p>
+        <p><span class="num">3.5</span>La Plataforma puede solicitar verificación adicional de identidad o edad si existe sospecha razonable de incumplimiento de este Reglamento.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s4">
+      <div class="block-head"><span class="block-num">SEC. 4</span><h2>Normas generales de conducta</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">4.1</span><strong>Trato respetuoso:</strong> se prohíbe insultar, humillar, ridiculizar, amenazar o acosar a otro usuario, dentro o fuera de contexto de roleplay.</p>
+        <p><span class="num">4.2</span><strong>Discurso de odio:</strong> queda prohibido todo contenido que ataque, denigre o incite a la violencia contra una persona o grupo por razón de raza, etnia, nacionalidad, religión, género, identidad de género, orientación sexual, discapacidad, condición de salud o cualquier otra característica protegida.</p>
+        <p><span class="num">4.3</span><strong>Acoso y hostigamiento:</strong> incluye, entre otros, el envío reiterado de mensajes no deseados, la persecución de un usuario entre comunidades o chats, la organización de ataques coordinados y la publicación de contenido con la intención de humillar a alguien en particular.</p>
+        <p><span class="num">4.4</span><strong>Divulgación de datos privados (doxxing):</strong> se prohíbe publicar o amenazar con publicar datos personales de un tercero (dirección, teléfono, lugar de trabajo o estudio, documentos de identidad, ubicación en tiempo real, etc.) sin su consentimiento explícito.</p>
+        <p><span class="num">4.5</span><strong>Suplantación de identidad:</strong> se prohíbe hacerse pasar por otra persona, por una figura pública, por una marca o por el Staff de la Plataforma.</p>
+        <p><span class="num">4.6</span><strong>Spam y publicidad:</strong> se prohíbe el envío masivo de mensajes repetidos, enlaces no solicitados, cadenas, esquemas piramidales o publicidad de terceros sin autorización previa del Staff.</p>
+        <p><span class="num">4.7</span><strong>Manipulación de la Plataforma:</strong> se prohíbe el uso de bots, scripts automatizados, exploits o cualquier método técnico para alterar el funcionamiento normal de la Plataforma, sus votaciones, su economía interna o sus rankings.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s5">
+      <div class="block-head"><span class="block-num">SEC. 5</span><h2>Contenido prohibido</h2></div>
+      <div class="glass-card article">
+        <div class="callout"><strong>5.1 — </strong>Está terminantemente prohibido cualquier contenido que sexualice, exponga o ponga en riesgo a personas menores de edad, real o de ficción realista. Esta prohibición es absoluta y no admite excepciones de ningún tipo. Su incumplimiento implica baneo permanente inmediato y, cuando la ley lo exija, el reporte a las autoridades competentes.</div>
+        <p><span class="num">5.2</span>Se prohíbe el contenido sexual explícito no solicitado, la pornografía y el contenido íntimo compartido sin el consentimiento de las personas involucradas.</p>
+        <p><span class="num">5.3</span>Se prohíbe el contenido que muestre o incite violencia extrema, gore gratuito, tortura, crueldad animal o autolesión de forma gráfica, o que fomente estas conductas.</p>
+        <p><span class="num">5.4</span>Se prohíbe el contenido que promueva el suicidio o la autolesión como algo deseable. La Plataforma priorizará siempre dirigir a la persona afectada hacia recursos de ayuda antes que aplicar una sanción.</p>
+        <p><span class="num">5.5</span>Se prohíbe el contenido ilegal, incluyendo pero no limitado a: venta de sustancias controladas, armas, documentos falsos, material protegido por derechos de autor sin autorización, y cualquier actividad que constituya delito según la ley aplicable.</p>
+        <p><span class="num">5.6</span>Se prohíbe la desinformación deliberada que pueda causar daño real (por ejemplo, en temas de salud pública o procesos electorales), así como el contenido diseñado para engañar o estafar a otros usuarios.</p>
+        <p><span class="num">5.7</span>Toda imagen, video, marco de perfil, burbuja de chat o material subido a la tienda debe cumplir este Reglamento; el hecho de venderse o regalarse dentro de la economía interna no exime del cumplimiento.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s6">
+      <div class="block-head"><span class="block-num">SEC. 6</span><h2>Comunidades y grupos</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">6.1</span>Quien crea una comunidad o grupo es responsable de definir normas internas razonables y de aplicarlas con imparcialidad, siempre dentro de los límites de este Reglamento.</p>
+        <p><span class="num">6.2</span>Las normas internas de una comunidad nunca pueden autorizar lo que este Reglamento prohíbe. En caso de conflicto, prevalece este Reglamento.</p>
+        <p><span class="num">6.3</span>Los administradores y moderadores de una comunidad pueden expulsar o silenciar usuarios dentro de su propio espacio, pero no pueden sancionar a nadie fuera de él.</p>
+        <p><span class="num">6.4</span>El Staff de la Plataforma puede intervenir en cualquier comunidad o grupo cuando se incumpla este Reglamento, independientemente de las normas internas de ese espacio.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s7">
+      <div class="block-head"><span class="block-num">SEC. 7</span><h2>Mensajes directos y chat de voz</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">7.1</span>Las conversaciones privadas están sujetas a este Reglamento igual que el contenido público.</p>
+        <p><span class="num">7.2</span>Se prohíbe grabar, capturar o transmitir audio o video de una llamada de voz sin el consentimiento de todas las personas participantes, salvo que la ley aplicable disponga lo contrario.</p>
+        <p><span class="num">7.3</span>El Staff no monitorea activamente los mensajes privados, pero puede revisarlos ante un reporte válido o una orden legal, conforme a la Política de Privacidad.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s8">
+      <div class="block-head"><span class="block-num">SEC. 8</span><h2>Roleplay</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">8.1</span>El roleplay debe realizarse únicamente en los espacios habilitados para ello y debe quedar razonablemente claro que se trata de interpretación de un personaje de ficción.</p>
+        <p><span class="num">8.2</span>Los límites de contenido de la Sección 5 aplican igual dentro del roleplay: la ficción no es excusa para publicar contenido prohibido, en especial el descrito en el punto 5.1.</p>
+        <p><span class="num">8.3</span>Si un usuario expresa, dentro o fuera del personaje, que algo del roleplay le incomoda, la otra parte debe detenerse. Insistir después de esa señal se considera acoso conforme a la Sección 4.3.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s9">
+      <div class="block-head"><span class="block-num">SEC. 9</span><h2>Economía interna: Estrellas, Coin y tienda</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">9.1</span>Las Estrellas y el Coin son monedas virtuales de uso exclusivo dentro de la Plataforma. No constituyen dinero electrónico, no son transferibles a moneda real salvo que la Plataforma lo habilite expresamente, y su saldo no genera intereses ni rendimientos.</p>
+        <p><span class="num">9.2</span>La compra de marcos de perfil, burbujas de chat u otros artículos es final. No se garantizan reembolsos, salvo error comprobado de la Plataforma (cobro duplicado, artículo nunca entregado, etc.).</p>
+        <p><span class="num">9.3</span>Los usuarios que publiquen artículos propios en la tienda («Mi Tienda») son responsables de que ese contenido cumpla este Reglamento, en especial la Sección 5. La Plataforma puede retirar cualquier artículo en cualquier momento si lo incumple.</p>
+        <p><span class="num">9.4</span>Se prohíbe la reventa, el intercambio o la compra de cuentas, saldo o artículos fuera de los mecanismos oficiales de la Plataforma.</p>
+        <p><span class="num">9.5</span>La Plataforma puede ajustar precios, existencias, tasas de conversión o retirar artículos de la tienda por motivos operativos, con aviso razonable cuando sea posible.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s10">
+      <div class="block-head"><span class="block-num">SEC. 10</span><h2>Propiedad intelectual</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">10.1</span>El usuario conserva los derechos sobre el contenido original que publica, pero otorga a la Plataforma una licencia no exclusiva para almacenarlo, mostrarlo y distribuirlo dentro de la Plataforma con el único fin de operarla.</p>
+        <p><span class="num">10.2</span>Se prohíbe subir contenido que infrinja derechos de autor, marcas registradas o cualquier otro derecho de un tercero.</p>
+        <p><span class="num">10.3</span>Ante una notificación válida de infracción de derechos, la Plataforma podrá retirar el contenido señalado y, de ser reincidente, sancionar la cuenta responsable.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s11">
+      <div class="block-head"><span class="block-num">SEC. 11</span><h2>Privacidad y datos personales</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">11.1</span>El tratamiento de datos personales se rige por la Política de Privacidad de la Plataforma, que forma parte integral de las condiciones de uso junto con este Reglamento.</p>
+        <p><span class="num">11.2</span>El usuario no debe recopilar, publicar ni compartir datos personales de otros usuarios obtenidos dentro de la Plataforma para fines distintos a su uso normal.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s12">
+      <div class="block-head"><span class="block-num">SEC. 12</span><h2>Cuentas verificadas y roles de Staff</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">12.1</span>La insignia de verificación indica que la Plataforma confirmó la identidad o autenticidad de una cuenta; no constituye un respaldo de las opiniones de esa persona.</p>
+        <p><span class="num">12.2</span>Los roles de administrador y moderador son otorgados por la Plataforma y pueden ser revocados en cualquier momento, con o sin causa, a discreción de la administración principal.</p>
+        <p><span class="num">12.3</span>Ningún miembro del Staff puede usar su rol para obtener beneficios personales indebidos (artículos, saldo, información privada de otros usuarios, etc.).</p>
+      </div>
+    </section>
+
+    <section class="block" id="s13">
+      <div class="block-head"><span class="block-num">SEC. 13</span><h2>Moderación, sanciones y apelaciones</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">13.1</span>Ante el incumplimiento de este Reglamento, la Plataforma podrá aplicar, según la gravedad y reincidencia, una o varias de las siguientes medidas:</p>
+        <ul class="sanctions">
+          <li><span>a.</span>Advertencia.</li>
+          <li><span>b.</span>Eliminación del contenido infractor.</li>
+          <li><span>c.</span>Silenciamiento temporal (restricción para publicar o enviar mensajes).</li>
+          <li><span>d.</span>Suspensión temporal de la cuenta.</li>
+          <li><span>e.</span>Cierre (baneo) permanente de la cuenta.</li>
+          <li><span>f.</span>Reporte a las autoridades competentes, cuando la ley lo requiera o el caso lo amerite, en especial ante lo descrito en la Sección 5.1.</li>
+        </ul>
+        <p><span class="num">13.2</span>Las infracciones descritas en la Sección 5.1 (contenido que involucre a menores) resultan en baneo permanente inmediato, sin necesidad de advertencia previa.</p>
+        <p><span class="num">13.3</span>Toda persona sancionada tiene derecho a apelar, dentro de los 15 días siguientes a la sanción, a través del canal de contacto oficial de la Plataforma (Sección 15), explicando los motivos de su apelación. El Staff revisará el caso y responderá en un plazo razonable.</p>
+        <p><span class="num">13.4</span>La reincidencia, la evasión de una sanción mediante cuentas alternas, o la falta de cooperación con una investigación del Staff serán consideradas agravantes.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s14">
+      <div class="block-head"><span class="block-num">SEC. 14</span><h2>Reportes</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">14.1</span>Cualquier usuario puede reportar contenido o cuentas que incumplan este Reglamento mediante las herramientas de reporte disponibles dentro de la Plataforma.</p>
+        <p><span class="num">14.2</span>Los reportes falsos, hechos de mala fe con el fin de perjudicar a otro usuario, también constituyen una infracción a este Reglamento.</p>
+        <p><span class="num">14.3</span>La identidad de quien reporta se mantendrá confidencial frente a la persona reportada, salvo obligación legal en contrario.</p>
+      </div>
+    </section>
+
+    <section class="block" id="s15">
+      <div class="block-head"><span class="block-num">SEC. 15</span><h2>Contacto y canales oficiales</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">15.1</span>Toda comunicación oficial de la Plataforma se realizará únicamente a través de cuentas identificadas con la insignia de Staff/Admin o por el canal de soporte oficial que la Plataforma indique.</p>
+        <dl class="contact-grid">
+          <div class="contact-row">
+            <dt>Correo de contacto / soporte</dt>
+            <dd><a href="mailto:soporte@he11society.com">soporte@he11society.com</a></dd>
+          </div>
+          <div class="contact-row">
+            <dt>Canal de apelaciones</dt>
+            <dd>Mismo correo de soporte, con el asunto «Apelación» y el usuario de la cuenta sancionada, o el botón de soporte/reportes dentro de la propia Plataforma.</dd>
+          </div>
+        </dl>
+        <a class="terminal-btn" href="mailto:soporte@he11society.com?subject=Apelaci%C3%B3n">Contactar soporte</a>
+      </div>
+    </section>
+
+    <section class="block" id="s16">
+      <div class="block-head"><span class="block-num">SEC. 16</span><h2>Modificaciones a este reglamento</h2></div>
+      <div class="glass-card article">
+        <p><span class="num">16.1</span>La Plataforma podrá modificar este Reglamento en cualquier momento. Los cambios relevantes se notificarán dentro de la Plataforma con antelación razonable cuando sea posible.</p>
+        <p><span class="num">16.2</span>El uso continuado de la Plataforma después de una modificación implica la aceptación del Reglamento actualizado.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p class="signoff">Atte. Desastre Community</p>
+      <p class="footer-fine">HELL SOCIETY — reglamento oficial · última actualización 31 de julio de 2026 · vigente desde el 10 de junio de 2026</p>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  var toggle = document.getElementById('menuToggle');
+  var toc = document.getElementById('toc');
+  toggle.addEventListener('click', function(){
+    var open = toc.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  toc.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ toc.classList.remove('open'); });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      var idx = targets.indexOf(entry.target);
+      if (idx === -1) return;
+      if (entry.isIntersecting) {
+        links.forEach(function(l){ l.classList.remove('active'); });
+        links[idx].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  targets.forEach(function(t){ if (t) io.observe(t); });
+</script>
+
+</body>
+</html>

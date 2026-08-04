@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HELL SOCIETY // Verificación</title>
+<link rel="icon" type="image/png" href="assets/logo-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#07060a;
+    --ember:#ff4b1f;
+    --ember-dim:#a8340f;
+    --ash:#8f8579;
+    --bone:#efe9e1;
+    --signal:#4f8f5b;
+    --danger:#c94b1f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    height:100%;
+    background:var(--void);
+    color:var(--bone);
+    font-family:'IBM Plex Mono',monospace;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1.5rem;
+  }
+  .card{
+    width:100%;
+    max-width:26rem;
+    background:rgba(13,11,18,.72);
+    border:1px solid rgba(255,75,31,.22);
+    padding:2.4rem clamp(1.4rem,5vw,2.4rem);
+    text-align:center;
+  }
+  .icon{
+    width:56px; height:56px;
+    margin:0 auto 1.4rem;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid currentColor;
+  }
+  .icon svg{ width:26px; height:26px; }
+  .state-ok .icon{ color:var(--signal); }
+  .state-err .icon{ color:var(--danger); }
+  .state-wait .icon{ color:var(--ember); animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.4;} }
+  h1{
+    font-family:'Chakra Petch',sans-serif;
+    font-size:1.4rem;
+    letter-spacing:.02em;
+    margin-bottom:.7rem;
+  }
+  p{
+    color:var(--ash);
+    font-size:.88rem;
+    line-height:1.6;
+    margin-bottom:1.6rem;
+  }
+  .btn{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.85rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-weight:600;
+    color:var(--void);
+    background:var(--ember);
+    border:1px solid var(--ember);
+    padding:.85rem 1.8rem;
+    text-decoration:none;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .btn:hover{ background:var(--void); color:var(--ember); }
+  .eyebrow{
+    font-size:.68rem;
+    letter-spacing:.28em;
+    color:var(--ember);
+    text-transform:uppercase;
+    margin-bottom:1rem;
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="eyebrow">Hell // Society</div>
+    <div class="icon" id="icon"></div>
+    <h1 id="title">Verificando tu correo...</h1>
+    <p id="text">Un momento, estamos confirmando tu acceso a la red.</p>
+    <a class="btn" id="action" href="https://he11society.dpdns.org/" style="display:none;">Entrar a la red</a>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  // Ya no se usa supabase-js en el navegador. El link de confirmación de
+  // Supabase manda el access_token/refresh_token en el fragmento #hash de
+  // esta URL (eso solo lo puede leer el navegador — no hay forma de
+  // evitarlo, es cómo funciona el link de verificación de email). Lo
+  // leemos una sola vez y se lo entregamos de inmediato al backend
+  // (POST /api/auth/confirm), que valida el token y lo convierte en una
+  // cookie httpOnly — nunca queda guardado en localStorage ni se vuelve a
+  // tocar desde JS después de esta página.
+
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  var ICON_WAIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+  var card = document.getElementById('card');
+  var icon = document.getElementById('icon');
+  var title = document.getElementById('title');
+  var text = document.getElementById('text');
+  var action = document.getElementById('action');
+
+  icon.innerHTML = ICON_WAIT;
+  card.className = 'state-wait';
+
+  function showOk(username){
+    card.className = 'state-ok';
+    icon.innerHTML = ICON_OK;
+    title.textContent = 'Correo verificado';
+    text.textContent = username
+      ? 'Bienvenido a la red, @' + username + '. Ya puedes entrar.'
+      : 'Tu cuenta quedó activada. Ya puedes entrar a la red.';
+    action.style.display = 'inline-block';
+  }
+
+  function showErr(msg){
+    card.className = 'state-err';
+    icon.innerHTML = ICON_ERR;
+    title.textContent = 'No se pudo verificar';
+    text.textContent = msg || 'El enlace no es válido o ya expiró. Intenta iniciar sesión o pide uno nuevo.';
+    action.textContent = 'Ir al inicio de sesión';
+    action.href = 'https://he11society.dpdns.org/';
+    action.style.display = 'inline-block';
+  }
+
+  var hash = window.location.hash.replace('#', '');
+  var params = new URLSearchParams(hash);
+  var accessToken = params.get('access_token');
+  var refreshToken = params.get('refresh_token');
+  var expiresIn = params.get('expires_in');
+
+  // Se limpia el hash de la URL de inmediato: aunque el token ya se leyó,
+  // no queremos que siga visible en la barra de direcciones/historial.
+  if (accessToken) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+
+  if (!accessToken || !refreshToken) {
+    showErr(params.get('error_description') ? decodeURIComponent(params.get('error_description').replace(/\+/g, ' ')) : null);
+  } else {
+    fetch('/api/csrf-token', { credentials: 'include' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        return fetch('/api/auth/confirm', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json', 'x-csrf-token': j.csrfToken },
+          body: JSON.stringify({ accessToken: accessToken, refreshToken: refreshToken, expiresIn: expiresIn ? parseInt(expiresIn, 10) : undefined }),
+        });
+      })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (res.ok) showOk(res.body.user && res.body.user.username);
+        else showErr(res.body && res.body.error);
+      })
+      .catch(function () { showErr(null); });
+  }
+})();
+</script>
+</body>
+</html>

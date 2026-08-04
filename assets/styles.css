@@ -1,0 +1,3869 @@
+  /* Bug real: cuando una clase declara "display:flex/block/grid", esa
+     regla le gana al atributo hidden del navegador, así que el elemento
+     se seguía viendo aunque JS le pusiera hidden=true. Esta regla lo
+     arregla de una vez para todos los elementos del sitio. */
+  [hidden]{ display:none !important; }
+
+  /* Nada de barra de scroll visible en NINGUNA parte de la app (se
+     puede seguir deslizando/haciendo scroll normal, solo que sin la
+     barrita fea encima). */
+  *{ scrollbar-width:none; -ms-overflow-style:none; }
+  *::-webkit-scrollbar{ display:none; width:0; height:0; }
+
+  /* Modo inmersivo: al entrar a una comunidad (o a una conversación
+     privada), la barra lateral se oculta y el contenido usa toda la
+     pantalla. Salir solo pasa por el botón de "Salir"/flecha de volver. */
+  body.community-immersive .sidebar{ display:none; }
+  body.community-immersive .app-topbar{ display:none; }
+  body.community-immersive .bottom-nav{ display:none; }
+  body.profile-open .bottom-nav{ display:none; }
+  body.community-immersive .app-content{ padding-left:0; padding-right:0; padding-top:0; padding-bottom:0; }
+  body.community-immersive #panel-community-detail,
+  body.community-immersive #panel-conversation,
+  body.community-immersive #panel-group-detail,
+  body.community-immersive #panel-circle-detail,
+  body.community-immersive #panel-meet-session{ max-width:none; }
+
+  /* La comunidad (o la conversación, el grupo, el círculo, o Meet) "por
+     dentro" debe cubrir absolutamente toda la pantalla, sin depender de
+     restarle una altura fija a la barra superior (eso es lo que la
+     dejaba hecha una línea delgada en varios navegadores). Se convierte
+     en una capa fija que tapa todo lo demás. */
+  body.community-immersive #panel-community-detail.active,
+  body.community-immersive #panel-conversation.active,
+  body.community-immersive #panel-group-detail.active,
+  body.community-immersive #panel-circle-detail.active,
+  body.community-immersive #panel-meet-session.active{
+    position:fixed; inset:0; z-index:60;
+    background:var(--void);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  body.community-immersive #panel-community-detail.active #communityDetail,
+  body.community-immersive #panel-conversation.active #conversationDetail,
+  body.community-immersive #panel-group-detail.active #groupDetail,
+  body.community-immersive #panel-circle-detail.active #circleDetail,
+  body.community-immersive #panel-meet-session.active #meetSessionDetail{
+    flex:1 1 auto; min-height:0; display:flex; flex-direction:column; width:100%;
+  }
+  body.community-immersive #panel-community-detail.active .community-shell,
+  body.community-immersive #panel-conversation.active .conversation-shell,
+  body.community-immersive #panel-group-detail.active .community-shell,
+  body.community-immersive #panel-circle-detail.active .community-shell,
+  body.community-immersive #panel-meet-session.active .community-shell{
+    flex:1 1 auto; min-height:0; height:auto;
+  }
+
+  :root{
+    --void:#0a0713;
+    --void-2:#15101f;
+    --ember:#a855f7;
+    --ember-dim:#7e22ce;
+    --crimson:#2a1245;
+    --ash:#a89bc4;
+    --bone:#f1ecfa;
+    --signal:#4f8f5b;
+    --glass-1:rgba(30,20,48,.55);
+    --glass-2:rgba(20,14,34,.72);
+    --glass-border:rgba(200,170,255,.22);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html,body{
+    height:100%;
+    background:var(--void);
+    color:var(--bone);
+    font-family:'IBM Plex Mono',monospace;
+    overflow:hidden;
+  }
+
+  /* Casi todo el sitio mide en rem (paddings, avatares, texto, el ancho
+     del planeta de inicio, etc.), y esos rem se calculan sobre el
+     font-size de <html>. Sin esto, un celular renderiza todo al MISMO
+     tamaño físico que una laptop (16px = 16px en ambos), así que en
+     pantallas chicas se ve igual de "grande"/estirado que en escritorio
+     en vez de compacto. Bajando el font-size base solo en celular, todo
+     se achica proporcionalmente sin tocar ninguna regla de componente. */
+  @media (max-width:560px){
+    html{ font-size:14px; }
+  }
+  @media (max-width:380px){
+    html{ font-size:13px; }
+  }
+
+  #scene{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background-image:url("auth-bg-v2.png");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+  }
+
+  #scene canvas{display:block;}
+
+  .vignette{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse at center, transparent 35%, rgba(7,6,10,0.55) 78%, rgba(7,6,10,0.95) 100%);
+  }
+
+  .grain{
+    position:fixed;
+    inset:0;
+    z-index:2;
+    pointer-events:none;
+    opacity:.05;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  header{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:5;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:1.6rem clamp(1.2rem,4vw,3rem);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    color:var(--ash);
+  }
+
+  .brandmark{
+    color:var(--bone);
+    font-weight:600;
+    letter-spacing:.2em;
+  }
+
+  .gothic-name{
+    font-family:'Pirata One','Chakra Petch',sans-serif;
+    font-weight:400;
+    letter-spacing:.04em;
+  }
+
+  .status{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+  }
+
+  .status .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--signal);
+    box-shadow:0 0 8px var(--signal);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.35;}
+  }
+
+  main{
+    position:relative;
+    z-index:4;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:14vh 1.5rem 0;
+  }
+
+  .eyebrow{
+    font-size:.72rem;
+    letter-spacing:.32em;
+    color:var(--ember);
+    text-transform:uppercase;
+    margin-bottom:1.3rem;
+    opacity:.9;
+  }
+
+  h1{
+    font-family:'Chakra Petch',sans-serif;
+    font-weight:700;
+    font-size:clamp(2.8rem,9vw,7rem);
+    letter-spacing:.03em;
+    line-height:.95;
+    color:var(--bone);
+    text-shadow:0 0 40px rgba(147,51,234,.25);
+    position:relative;
+  }
+
+  h1 .glitch-layer{
+    position:absolute;
+    inset:0;
+    left:0; top:0;
+    pointer-events:none;
+  }
+
+  h1.glitching .glitch-layer{
+    animation:glitchTop 4.2s steps(2,end) infinite;
+  }
+  h1.glitching .glitch-layer.b{
+    animation:glitchBottom 4.2s steps(2,end) infinite;
+  }
+
+  @keyframes glitchTop{
+    0%,90%{ clip-path:inset(100% 0 0 0); transform:translate(0,0); opacity:0; color:#ff2b2b;}
+    91%{ clip-path:inset(0 0 85% 0); transform:translate(6px,-4px); opacity:.85; }
+    94%{ clip-path:inset(10% 0 60% 0); transform:translate(-8px,2px); }
+    97%{ clip-path:inset(40% 0 20% 0); transform:translate(4px,3px); }
+    100%{ clip-path:inset(100% 0 0 0); transform:translate(0,0); opacity:0;}
+  }
+  @keyframes glitchBottom{
+    0%,88%{ clip-path:inset(0 0 100% 0); transform:translate(0,0); opacity:0; color:var(--ember);}
+    89%{ clip-path:inset(80% 0 0 0); transform:translate(-6px,4px); opacity:.85; }
+    93%{ clip-path:inset(55% 0 15% 0); transform:translate(7px,-2px); }
+    97%{ clip-path:inset(20% 0 45% 0); transform:translate(-3px,-3px); }
+    100%{ clip-path:inset(0 0 100% 0); transform:translate(0,0); opacity:0;}
+  }
+
+  .tagline{
+    margin-top:1.4rem;
+    max-width:34rem;
+    font-size:.95rem;
+    line-height:1.65;
+    color:var(--ash);
+    letter-spacing:.01em;
+  }
+
+  .tagline strong{color:var(--bone); font-weight:500;}
+
+  .cta-row{
+    margin-top:2.6rem;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1rem;
+  }
+
+  .terminal-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.9rem;
+    letter-spacing:.12em;
+    color:var(--void);
+    background:var(--ember);
+    border:1px solid var(--ember);
+    padding:.95rem 2.2rem;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    text-transform:uppercase;
+    font-weight:600;
+    transition:color .25s ease, background .25s ease, box-shadow .25s ease;
+    box-shadow:0 0 0 rgba(147,51,234,0);
+  }
+
+  .terminal-btn::before{
+    content:'>';
+    margin-right:.6em;
+    opacity:.7;
+  }
+
+  .terminal-btn .cursor{
+    display:inline-block;
+    width:.5em;
+    margin-left:.15em;
+    border-right:2px solid var(--void);
+    animation:blink 1s steps(1) infinite;
+  }
+
+  .terminal-btn:hover, .terminal-btn:focus-visible{
+    background:var(--void);
+    color:var(--ember);
+    box-shadow:0 0 26px rgba(147,51,234,.45);
+    outline:none;
+  }
+  .terminal-btn:hover .cursor, .terminal-btn:focus-visible .cursor{
+    border-color:var(--ember);
+  }
+  .terminal-btn:focus-visible{
+    outline:2px solid var(--ember);
+    outline-offset:3px;
+  }
+
+  @keyframes blink{
+    0%,49%{opacity:1;}
+    50%,100%{opacity:0;}
+  }
+
+  .secondary-link{
+    font-size:.78rem;
+    letter-spacing:.05em;
+    color:var(--ash);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .secondary-link:hover, .secondary-link:focus-visible{
+    color:var(--bone);
+    border-color:var(--ember-dim);
+  }
+
+  .ticker{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    z-index:5;
+    height:44px;
+    display:flex;
+    align-items:center;
+    background:linear-gradient(180deg, transparent, rgba(7,6,10,.85) 40%);
+    border-top:1px solid rgba(147,51,234,.15);
+    overflow:hidden;
+    white-space:nowrap;
+  }
+
+  .ticker-track{
+    display:inline-flex;
+    animation:scroll 38s linear infinite;
+    font-size:.72rem;
+    letter-spacing:.08em;
+    color:var(--ash);
+  }
+
+  .ticker-track span{
+    padding:0 2.2rem;
+    display:inline-flex;
+    align-items:center;
+    gap:.6rem;
+  }
+  .ticker-track span::before{
+    content:'//';
+    color:var(--ember-dim);
+  }
+
+  @keyframes scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .status .dot{animation:none;}
+    .terminal-btn .cursor{animation:none; opacity:1;}
+    .ticker-track{animation:none;}
+    h1.glitching .glitch-layer{animation:none; display:none;}
+  }
+
+  @media (max-width:560px){
+    .tagline{font-size:.85rem;}
+    header{font-size:.62rem;}
+  }
+
+  /* =========================================================
+     PANTALLA DE BIENVENIDA (landing) v2 — mismo estilo tranquilo
+     de vidrio/violeta de los formularios de login y registro
+     (authv2), en vez de la estética "terminal" anterior.
+  ========================================================= */
+  .welcomev2-wrap{
+    position:relative; z-index:4;
+    height:100%;
+    min-height:100vh;
+    min-height:calc(var(--vh, 1vh) * 100);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:8vh 1.6rem 3rem;
+  }
+
+  .welcomev2-mark.authv2-mark{ width:140px; height:140px; margin:0 auto 1.4rem; }
+  .welcomev2-ring.authv2-ring{ inset:-24px; }
+
+  .welcomev2-brand{
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    font-size:1.3rem;
+    letter-spacing:.28em;
+    color:var(--bone);
+    margin:0 0 .7rem;
+  }
+  .welcomev2-fire{
+    background:linear-gradient(90deg,#ffb27a,#ff5a3c);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  .welcomev2-tagline{
+    font-family:'Sora',sans-serif;
+    font-weight:600;
+    font-size:.95rem;
+    color:var(--ash);
+    margin:0 0 2.2rem;
+    letter-spacing:.01em;
+  }
+
+  .welcomev2-pill{
+    width:100%; max-width:320px;
+    padding:.95rem 1rem;
+    border-radius:999px;
+    font-family:'Sora',sans-serif;
+    font-weight:600;
+    font-size:.92rem;
+    letter-spacing:.02em;
+    cursor:pointer;
+    display:block;
+    text-align:center;
+    transition:transform .15s ease, box-shadow .15s ease, background .2s ease;
+  }
+  .welcomev2-pill + .welcomev2-pill{ margin-top:.85rem; }
+
+  .welcomev2-pill-fire{
+    background:rgba(255,90,60,.14);
+    border:1.5px solid rgba(255,140,80,.85);
+    color:#ffcf9e;
+    box-shadow:0 0 22px rgba(255,90,60,.28), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .welcomev2-pill-fire:hover{ background:rgba(255,90,60,.22); transform:translateY(-1px); box-shadow:0 0 28px rgba(255,90,60,.4); }
+
+  .welcomev2-pill-ghost{
+    background:rgba(255,255,255,.05);
+    border:1.5px solid rgba(180,155,255,.5);
+    color:var(--bone);
+    box-shadow:0 0 18px rgba(168,85,247,.16), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .welcomev2-pill-ghost:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }
+
+  .welcomev2-install{
+    display:block;
+    margin-top:1.3rem;
+    font-size:.78rem;
+    letter-spacing:.04em;
+    color:var(--ash);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .welcomev2-install:hover{ color:var(--bone); border-color:rgba(168,85,247,.5); }
+
+  .welcomev2-ticker{
+    position:fixed; bottom:0; left:0; right:0; z-index:3;
+    height:40px;
+    display:flex; align-items:center;
+    background:linear-gradient(180deg, transparent, rgba(7,6,10,.78) 45%);
+    overflow:hidden; white-space:nowrap;
+    opacity:.6;
+  }
+  .welcomev2-ticker .ticker-track{
+    display:inline-flex;
+    animation:scroll 38s linear infinite;
+    font-size:.66rem;
+    letter-spacing:.06em;
+    color:var(--ash);
+  }
+
+  @media (max-width:380px){
+    .welcomev2-mark.authv2-mark{ width:112px; height:112px; }
+    .profile-actions-row .terminal-btn{ min-width:4.4rem; padding:.5rem .6rem; font-size:.66rem; }
+  }
+
+  /* ================= VIEW ROUTER ================= */
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* Pantalla de cuenta baneada: roja, sin escapatoria más que apelar
+     o cerrar sesión. */
+  .view-banned{
+    background:radial-gradient(circle at 50% 30%, #6b0000, #1a0000 70%);
+  }
+  .view-banned.active{ display:flex; align-items:center; justify-content:center; min-height:100dvh; }
+  .banned-wrap{
+    max-width:26rem; text-align:center; padding:2.4rem 1.8rem; margin:1rem;
+    background:rgba(0,0,0,.35); border:1px solid rgba(255,80,80,.4); border-radius:18px;
+  }
+  .banned-icon{ color:#ff4d4d; width:3.4rem; height:3.4rem; margin:0 auto 1rem; }
+  .banned-icon svg{ width:100%; height:100%; }
+  .banned-wrap h1{ color:#ff4d4d; font-size:1.3rem; margin:0 0 .8rem; font-family:'Chakra Petch',sans-serif; }
+  .banned-wrap p{ color:#f2c9c9; font-size:.88rem; line-height:1.5; margin:0 0 .6rem; }
+  .banned-appeal-hint{ color:#d99; font-size:.78rem; margin-bottom:1.4rem; }
+  .banned-appeal-btn{ display:inline-block; text-decoration:none; margin:0 auto; }
+  .banned-logout-btn{ display:block; margin:1rem auto 0; color:#d99; }
+  body{ position:relative; }
+  body.state-app{ overflow-y:auto; overflow-x:hidden; height:auto; min-height:100%; }
+  html.state-app{ overflow-y:auto; overflow-x:hidden; height:auto; }
+
+  body.state-login #scene, body.state-register #scene{ filter:brightness(.4) saturate(.8); }
+  body.state-app #scene{ filter:brightness(.32) saturate(.7); }
+
+  /* ================= AUTH VIEWS ================= */
+  .view-auth{
+    position:relative;
+    z-index:4;
+    height:100vh;
+    height:calc(var(--vh, 1vh) * 100);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    align-items:center;
+    justify-content:center;
+    padding:6rem 1.4rem 3rem;
+  }
+  .view-auth.active{
+    display:flex;
+  }
+
+  .auth-wrap{
+    width:100%;
+    max-width:26rem;
+    position:relative;
+    margin:auto 0;
+  }
+
+  .auth-back{
+    background:none;
+    border:none;
+    color:var(--ash);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.78rem;
+    letter-spacing:.06em;
+    cursor:pointer;
+    margin-bottom:1.4rem;
+    padding:.3rem 0;
+    transition:color .2s ease;
+  }
+  .auth-back:hover{ color:var(--bone); }
+
+  .auth-card{
+    background:rgba(13,11,18,.72);
+    border:1px solid rgba(147,51,234,.22);
+    backdrop-filter:blur(14px);
+    padding:2.2rem clamp(1.4rem,5vw,2.4rem);
+    box-shadow:0 30px 60px rgba(0,0,0,.5);
+  }
+
+  .auth-eyebrow{
+    font-size:.68rem;
+    letter-spacing:.28em;
+    color:var(--ember);
+    text-transform:uppercase;
+    margin-bottom:.6rem;
+  }
+
+  .auth-title{
+    font-family:'Chakra Petch',sans-serif;
+    font-size:2rem;
+    font-weight:700;
+    color:var(--bone);
+    margin-bottom:.5rem;
+  }
+
+  .auth-sub{
+    font-size:.82rem;
+    color:var(--ash);
+    line-height:1.5;
+    margin-bottom:1.8rem;
+  }
+
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:.5rem;
+    margin-bottom:1.2rem;
+    text-align:left;
+  }
+  .field span{
+    font-size:.68rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ash);
+  }
+  .field input, .field select, .field textarea{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.9rem;
+    color:var(--bone);
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(239,233,225,.16);
+    padding:.75rem .85rem;
+    outline:none;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .field textarea{ resize:vertical; min-height:6rem; }
+  .field input::placeholder, .field textarea::placeholder{ color:#5a5450; }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--ember);
+    background:rgba(147,51,234,.05);
+  }
+  .field select{ appearance:none; cursor:pointer; }
+
+  .field-error{
+    color:#ff7a6b;
+    font-size:.76rem;
+    margin:-.6rem 0 1rem;
+  }
+
+  .terminal-btn.full-width{ width:100%; text-align:center; margin-top:.4rem; }
+  .terminal-btn[disabled]{ opacity:.6; cursor:progress; }
+
+  .auth-switch{
+    margin-top:1.6rem;
+    font-size:.8rem;
+    color:var(--ash);
+    text-align:center;
+  }
+  .auth-switch a{ color:#fff; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.4); }
+  .auth-switch a:hover{ border-color:#fff; }
+
+  /* ================= FORUM APP SHELL ================= */
+  .view-app{ min-height:100vh; background:transparent; color:var(--bone); position:relative; z-index:4; }
+  .view-app::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:radial-gradient(ellipse at top, rgba(147,51,234,.09), transparent 55%);
+    pointer-events:none;
+  }
+
+  .app-topbar{
+    position:sticky;
+    top:0; z-index:20;
+    display:flex;
+    align-items:center;
+    gap:1rem;
+    padding:.9rem clamp(1rem,3vw,2rem);
+    background:transparent;
+  }
+
+  /* Solo la barra de arriba es transparente: sus íconos llevan una
+     "burbuja" alrededor para que se sigan viendo bien encima de
+     cualquier fondo. */
+  .app-topbar .icon-btn{
+    background:rgba(255,255,255,.08);
+    border-radius:50%;
+    backdrop-filter:blur(6px);
+  }
+  .app-topbar .icon-btn:hover{ background:rgba(147,51,234,.25); }
+  .app-topbar .user-chip{ background:rgba(255,255,255,.06); backdrop-filter:blur(6px); }
+  .app-topbar .app-brand-icon{ background:rgba(255,255,255,.08); border-radius:50%; }
+
+  .icon-btn{
+    background:none;
+    border:none;
+    color:var(--bone);
+    width:2.1rem; height:2.1rem;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    position:relative;
+    border-radius:50%;
+    transition:background .2s ease, color .2s ease;
+    flex:none;
+  }
+  .icon-btn:hover, .icon-btn:focus-visible{ background:rgba(147,51,234,.16); color:var(--ember); outline:none; }
+  .icon-btn svg{ width:19px; height:19px; }
+
+  .icon-btn .badge{
+    position:absolute; top:4px; right:5px;
+    width:7px; height:7px; border-radius:50%;
+    background:var(--ember);
+    box-shadow:0 0 6px var(--ember);
+  }
+
+  .notif-wrap{ position:relative; }
+  .notif-tabs{ margin:.2rem 0 .9rem; }
+  .notif-tabs .tab{ flex:1; text-align:center; }
+  .notif-tab-count{
+    display:inline-block; min-width:1.1rem; padding:0 .3rem; margin-left:.25rem;
+    border-radius:999px; background:var(--ember); color:var(--void);
+    font-size:.62rem; font-weight:700; line-height:1.3rem;
+  }
+  .notif-list-panel{ display:flex; flex-direction:column; }
+  .notif-list{ overflow-y:auto; }
+  .notif-item{
+    display:flex; gap:.7rem; align-items:flex-start;
+    padding:.85rem 1.1rem;
+    border-bottom:1px solid rgba(255,255,255,.045);
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .notif-item:last-child{ border-bottom:none; }
+  .notif-item:hover{ background:rgba(147,51,234,.07); }
+  .notif-item.unread{ background:rgba(147,51,234,.05); }
+  .notif-item.unread::after{
+    content:''; width:7px; height:7px; border-radius:50%;
+    background:var(--ember); box-shadow:0 0 6px var(--ember);
+    flex:none; margin-top:.35rem;
+  }
+  .notif-item-body{ flex:1 1 auto; min-width:0; }
+  .notif-item-text{ font-size:.82rem; color:var(--bone); line-height:1.4; }
+  .notif-item-text b{ color:var(--ember); font-weight:600; }
+  .notif-item-time{ font-size:.68rem; color:var(--ash); margin-top:.2rem; }
+  #notifEmpty{ padding:1.4rem 1.1rem; text-align:center; }
+
+  .app-brand{
+    font-family:'Chakra Petch',sans-serif;
+    font-weight:700;
+    letter-spacing:.2em;
+    color:var(--bone);
+    cursor:pointer;
+    flex:none;
+  }
+  .app-brand-icon img{ width:20px; height:20px; border-radius:5px; box-shadow:0 0 8px rgba(147,51,234,.4); }
+
+  .app-search{
+    flex:0 1 22rem;
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(239,233,225,.12);
+    padding:.5rem .8rem;
+    max-width:22rem;
+    color:var(--ash);
+  }
+  .app-search svg{ width:16px; height:16px; flex:none; }
+  .app-search input{
+    background:none; border:none; outline:none;
+    color:var(--bone); font-family:'IBM Plex Mono',monospace;
+    font-size:.82rem; width:100%;
+  }
+  .app-search input::placeholder{ color:#635c57; }
+
+  /* Panel de búsqueda global (Buscar): la barra ocupa todo el ancho
+     del panel, no la cajita chica de la topbar. */
+  .app-search-panel{ margin:.9rem 1rem; max-width:none; flex:none; }
+  #globalSearchResults{ display:flex; flex-direction:column; gap:1.1rem; padding:0 1rem 1.4rem; overflow-y:auto; }
+  .search-result-group h4{
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ash);
+    margin:0 0 .5rem; font-family:'Chakra Petch',sans-serif;
+  }
+  .search-result-group .thread-list{ gap:.4rem; }
+  #globalSearchHint{ padding:0 1rem; }
+
+  /* margin-left:auto también aquí (no solo en .app-search): en mobile
+     .app-search se oculta con display:none y, al desaparecer del flujo
+     flex, ya no había nada empujando .app-actions (la campana, tienda,
+     etc.) hacia la derecha — se quedaba pegada justo después del
+     usuario, más a la izquierda de lo que debía. Con esto se queda
+     pegada a la derecha SIEMPRE, haya buscador visible o no. */
+  .app-actions{ display:flex; align-items:center; gap:.4rem; flex:none; margin-left:auto; }
+
+  .user-chip{
+    display:flex; align-items:center; gap:.5rem;
+    background:none; border:1px solid rgba(239,233,225,.16);
+    padding:.35rem .7rem .35rem .35rem;
+    border-radius:999px;
+    cursor:pointer;
+    color:var(--bone);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.78rem;
+    transition:border-color .2s ease;
+  }
+  .user-chip:hover{ border-color:var(--ember); }
+
+  .avatar{
+    width:1.7rem; height:1.7rem;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:600; font-size:.75rem;
+    background:var(--ember-dim);
+    color:var(--bone);
+    flex:none;
+    text-transform:uppercase;
+    font-family:'Chakra Petch',sans-serif;
+  }
+  .avatar-lg{ width:3.6rem; height:3.6rem; font-size:1.3rem; margin:0 auto .8rem; }
+  .avatar-md{ width:2.6rem; height:2.6rem; font-size:.92rem; }
+
+  .app-body{ display:flex; align-items:flex-start; position:relative; z-index:1; overflow-x:hidden; }
+
+  .sidebar{
+    width:15.5rem;
+    flex:none;
+    padding:1.4rem 1rem 2rem;
+    position:sticky;
+    top:60px;
+    height:calc(100vh - 60px);
+    overflow-y:auto;
+    border-right:1px solid rgba(147,51,234,.1);
+  }
+
+  .category-list{ margin-top:1.2rem; display:flex; flex-direction:column; gap:.2rem; }
+
+  .cat-item{
+    display:flex; align-items:center; gap:.7rem;
+    background:none; border:none; width:100%;
+    color:var(--ash);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.8rem;
+    padding:.6rem .5rem;
+    cursor:pointer;
+    border-left:2px solid transparent;
+    text-align:left;
+    transition:color .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .cat-item:hover{ color:var(--bone); background:rgba(255,255,255,.03); }
+  .cat-item.active{ color:var(--bone); border-color:var(--ember); background:rgba(147,51,234,.07); }
+
+  .cat-dot{
+    width:1.5rem; height:1.5rem; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.68rem; font-weight:700; color:var(--void);
+    flex:none;
+    font-family:'Chakra Petch',sans-serif;
+  }
+  .cat-count{ margin-left:auto; color:#5a5450; font-size:.7rem; }
+
+  .sidebar-stats{
+    margin-top:2rem;
+    padding-top:1.2rem;
+    border-top:1px solid rgba(239,233,225,.1);
+    font-size:.72rem;
+    color:var(--ash);
+    line-height:1.9;
+  }
+  .sidebar-stats strong{ color:var(--bone); }
+
+  .app-content{ flex:1; min-width:0; padding:1.6rem clamp(1rem,3vw,2.2rem) 5rem; }
+
+  .content-header{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:1rem; margin-bottom:1.4rem;
+  }
+  .content-header h2{
+    font-family:'Chakra Petch',sans-serif;
+    font-size:1.4rem;
+    letter-spacing:.01em;
+  }
+  #panel-notifications .content-header h2{ flex:1; }
+  #panel-notifications .content-header #btnMarkAllRead{ font-size:.7rem; white-space:nowrap; }
+
+  .tabs{ display:flex; gap:.3rem; background:rgba(255,255,255,.03); padding:.25rem; }
+  .tab{
+    background:none; border:none; color:var(--ash);
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem;
+    letter-spacing:.06em; padding:.5rem .8rem;
+    cursor:pointer; transition:background .2s ease,color .2s ease;
+  }
+  .tab.active{ background:var(--ember); color:var(--void); font-weight:600; }
+
+  .feed-sort-tabs{
+    border-radius:12px; padding:.3rem; margin:0 0 1.1rem; gap:.3rem;
+  }
+  .feed-sort-tabs .tab{
+    border-radius:9px; padding:.6rem .9rem; font-size:.75rem;
+  }
+
+  .thread-list{ display:flex; flex-direction:column; gap:.7rem; }
+
+  .thread-card{
+    display:flex; gap:1rem;
+    background:rgba(255,255,255,.025);
+    border:1px solid rgba(239,233,225,.08);
+    padding:1.1rem 1.2rem;
+    cursor:pointer;
+    transition:border-color .2s ease, background .2s ease, transform .15s ease;
+  }
+  .thread-card:hover{ border-color:rgba(147,51,234,.4); background:rgba(147,51,234,.04); transform:translateY(-1px); }
+
+  .thread-card-thumb{
+    flex:none; width:5.4rem; height:5.4rem; border-radius:10px; overflow:hidden;
+    background:var(--void-2); align-self:center;
+  }
+  .thread-card-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  .thread-circle-flag{
+    display:inline-flex; align-items:center; gap:.3rem; margin-top:.5rem;
+    font-size:.7rem; color:#c084fc;
+    background:rgba(192,132,252,.1); border:1px solid rgba(192,132,252,.3);
+    padding:.2rem .55rem; border-radius:999px; width:fit-content;
+  }
+
+  /* ================= TARJETA DE PUBLICACIÓN (nuevo estilo) ================= */
+  .post-card{
+    display:flex; flex-direction:column; gap:.7rem;
+    background:rgba(255,255,255,.025);
+    border:1px solid rgba(239,233,225,.08);
+    border-radius:14px;
+    padding:1rem 1.1rem;
+    cursor:pointer;
+    transition:border-color .2s ease, background .2s ease, transform .15s ease;
+  }
+  .post-card:hover{ border-color:rgba(147,51,234,.35); background:rgba(147,51,234,.03); }
+
+  .post-card-head{ display:flex; align-items:flex-start; gap:.7rem; }
+  .post-card-head .avatar{ width:2.6rem; height:2.6rem; flex:none; }
+  .post-card-headtext{ min-width:0; flex:1; }
+  .post-card-name{ font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:.92rem; color:var(--bone); cursor:pointer; }
+  .post-card-headmeta{ display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; font-size:.7rem; color:var(--ash); margin-top:.15rem; }
+
+  .post-card-body{ padding-left:calc(2.6rem + .7rem); }
+  .post-card-title{ font-family:'Chakra Petch',sans-serif; font-size:1rem; color:var(--bone); margin-bottom:.25rem; }
+  .post-card-text{ font-size:.88rem; color:var(--ash); line-height:1.5; }
+
+  .post-image-row{ display:grid; gap:.4rem; border-radius:10px; overflow:hidden; }
+  .post-image-row.imgcount-1{ grid-template-columns:1fr; }
+  .post-image-row.imgcount-2{ grid-template-columns:1fr 1fr; }
+  .post-image-row.imgcount-3{ grid-template-columns:1fr 1fr 1fr; }
+  .post-image-cell{ aspect-ratio:1/1; background:var(--void-2); }
+  .post-image-row.imgcount-1 .post-image-cell{ aspect-ratio:16/10; }
+  .post-image-cell img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  .post-card-actions{
+    display:flex; align-items:center; gap:.4rem;
+    padding-top:.6rem; border-top:1px solid rgba(255,255,255,.06);
+  }
+  .post-action-btn{
+    display:flex; align-items:center; gap:.35rem;
+    background:none; border:none; color:var(--ash);
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem;
+    padding:.4rem .7rem; border-radius:999px;
+    cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .post-action-btn:hover{ background:rgba(255,255,255,.06); color:var(--bone); }
+  .post-action-btn.like-btn.active{ color:#ff6b8a; }
+  .post-action-btn.static{ cursor:default; }
+  .post-action-btn.static:hover{ background:none; color:var(--ash); }
+
+  .thread-main{ flex:1; min-width:0; }
+
+  .thread-top{ display:flex; align-items:center; gap:.5rem; margin-bottom:.4rem; flex-wrap:wrap; }
+
+  .tag{
+    font-size:.62rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:.18rem .5rem; border:1px solid rgba(147,51,234,.35); color:var(--ember);
+  }
+  .tag.pinned{ background:var(--ember); color:var(--void); border-color:var(--ember); }
+
+  .thread-title{
+    font-family:'Chakra Petch',sans-serif;
+    font-size:1.02rem; font-weight:600; color:var(--bone);
+    margin-bottom:.3rem;
+  }
+  .thread-excerpt{
+    font-size:.78rem; color:var(--ash); line-height:1.5;
+    overflow:hidden; text-overflow:ellipsis; display:-webkit-box;
+    -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  }
+
+  .thread-meta{
+    display:flex; align-items:center; gap:1rem; margin-top:.7rem;
+    font-size:.7rem; color:#7a716b;
+  }
+  .thread-meta span{ display:flex; align-items:center; gap:.3rem; }
+  .user-link{ cursor:pointer; text-decoration:underline; text-decoration-color:transparent; transition:color .15s ease, text-decoration-color .15s ease; }
+  .user-link:hover{ color:var(--bone); text-decoration-color:var(--ember-dim); }
+  .thread-meta svg{ width:13px; height:13px; }
+
+  .empty-state{ color:var(--ash); font-size:.85rem; text-align:center; padding:3rem 0; }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  .back-link{
+    display:inline-flex; align-items:center; gap:.5rem;
+    background:none; border:none; color:var(--ash);
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem;
+    cursor:pointer; margin-bottom:1.4rem;
+    transition:color .2s ease;
+  }
+  .back-link:hover{ color:var(--ember); }
+  .back-link svg{ width:15px; height:15px; }
+  .content-header .back-link{ margin-bottom:0; }
+
+  .thread-detail-head{ margin-bottom:1.6rem; }
+  .thread-detail-head h1{
+    font-family:'Chakra Petch',sans-serif;
+    font-size:clamp(1.4rem,3vw,2rem);
+    text-align:left; text-shadow:none;
+    letter-spacing:0; margin:.6rem 0;
+  }
+
+  .post-card{
+    background:rgba(255,255,255,.025);
+    border:1px solid rgba(239,233,225,.08);
+    padding:1.2rem 1.3rem;
+    margin-bottom:.8rem;
+  }
+  .post-head{ display:flex; align-items:center; gap:.6rem; margin-bottom:.7rem; }
+  .post-author{ font-weight:600; color:var(--bone); font-size:.85rem; }
+  .post-time{ color:#7a716b; font-size:.72rem; }
+  .post-owner-actions{ display:flex; gap:.9rem; margin-left:auto; }
+  .thread-detail-head .post-owner-actions{ margin:.6rem 0 0; }
+  .link-btn{
+    background:none; border:none; padding:0; cursor:pointer;
+    font-family:inherit; font-size:.74rem; color:#8f8579;
+    text-decoration:underline; text-decoration-color:transparent;
+    transition:color .15s ease, text-decoration-color .15s ease;
+  }
+  .link-btn:hover{ color:var(--bone); text-decoration-color:#8f8579; }
+  .link-btn.danger{ color:#b5453a; }
+  .link-btn.danger:hover{ color:#ff4b1f; text-decoration-color:#ff4b1f; }
+  .edit-box{ display:flex; flex-direction:column; gap:.6rem; margin:.5rem 0; }
+  .edit-box textarea, .edit-box input[type="text"]{
+    width:100%; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.1);
+    border-radius:8px; padding:.6rem .7rem; color:var(--bone); font-family:inherit; font-size:.88rem;
+  }
+  .edit-box-actions{ display:flex; gap:.7rem; }
+  .post-body{ font-size:.86rem; color:#d8d0c6; line-height:1.7; }
+
+  .replies-divider{
+    font-size:.7rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--ash); margin:1.6rem 0 .8rem;
+  }
+
+  .reply-box{ margin-top:1.4rem; }
+  .reply-box textarea{ width:100%; }
+  .reply-box .terminal-btn{ margin-top:.8rem; width:auto; padding:.75rem 1.6rem; }
+
+  .sidebar-backdrop{
+    display:none;
+    position:fixed; inset:0; z-index:15;
+    background:rgba(7,6,10,.7);
+  }
+
+  /* ---------- Menú rápido de perfil (drawer izquierdo) ---------- */
+  .profile-menu-backdrop{
+    display:none;
+    position:fixed; inset:0; z-index:35;
+    background:rgba(7,6,10,.7);
+  }
+  .profile-menu-backdrop.open{ display:block; }
+
+  .profile-menu{
+    position:fixed; left:0; top:0; bottom:0; z-index:40;
+    width:17rem; max-width:82vw; height:100%;
+    background:var(--void-2);
+    border-right:1px solid rgba(147,51,234,.14);
+    transform:translateX(-100%);
+    transition:transform .25s ease;
+    padding:calc(1.4rem + env(safe-area-inset-top)) 1rem calc(1.4rem + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:.3rem;
+    overflow-y:auto;
+  }
+  .profile-menu.open{ transform:translateX(0); }
+
+  .profile-menu-card{
+    display:flex; align-items:center; gap:.8rem;
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--glass-border);
+    border-radius:14px;
+    padding:.9rem 1rem;
+    margin-bottom:.6rem;
+    cursor:pointer;
+    text-align:left;
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .profile-menu-card:hover{ background:rgba(255,255,255,.06); border-color:rgba(168,85,247,.4); }
+  .profile-menu-card-info{ display:flex; flex-direction:column; min-width:0; gap:.15rem; }
+  .profile-menu-card-name{ font-family:'Chakra Petch',sans-serif; font-size:.98rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .profile-menu-card-handle{ font-size:.75rem; color:var(--ash); }
+
+  .profile-menu-list{ display:flex; flex-direction:column; gap:.15rem; }
+
+  .profile-menu-item{
+    display:flex; align-items:center; gap:.85rem;
+    background:none; border:none; width:100%;
+    color:var(--ash);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.85rem;
+    padding:.75rem .6rem;
+    cursor:pointer;
+    border-radius:10px;
+    text-align:left;
+    transition:color .2s ease, background .2s ease;
+  }
+  .profile-menu-item svg{ width:19px; height:19px; flex:none; }
+  .profile-menu-item:hover{ color:var(--bone); background:rgba(255,255,255,.04); }
+  .profile-menu-item-danger{ color:#fb7185; margin-top:.5rem; padding-top:.9rem; border-top:1px solid rgba(255,255,255,.07); }
+  .profile-menu-item-danger:hover{ color:#fb7185; background:rgba(251,113,133,.08); }
+
+  /* ================= MODALS ================= */
+  .modal-backdrop{
+    display:none;
+    position:fixed; inset:0; z-index:60;
+    background:rgba(7,6,10,.75);
+    backdrop-filter:blur(4px);
+    align-items:center; justify-content:center;
+    padding:1.2rem;
+  }
+  .modal-backdrop.open{ display:flex; }
+
+  .modal{
+    width:100%; max-width:28rem;
+    background:rgba(20,18,24,.88);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(147,51,234,.25);
+    border-radius:20px;
+    box-shadow:0 30px 70px rgba(0,0,0,.6);
+    padding:1.6rem;
+    max-height:88vh;
+    overflow-y:auto;
+  }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:1.2rem; }
+  .modal-head h3{ font-family:'Chakra Petch',sans-serif; font-size:1.15rem; }
+
+  .profile-body{ text-align:center; }
+  .file-body{ display:flex; flex-direction:column; gap:.8rem; }
+  .file-body img{ max-width:100%; border-radius:8px; display:block; }
+  .file-meta{ font-size:.82rem; color:#a49a91; line-height:1.6; }
+  .file-meta b{ color:var(--bone); }
+  .profile-name{ font-family:'Chakra Petch',sans-serif; font-size:1.2rem; font-weight:600; }
+  .profile-meta{ color:var(--ash); font-size:.78rem; margin-top:.2rem; }
+  .profile-stats{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.4rem 1.8rem; margin:1.4rem 0 1.6rem; }
+  .profile-stats div{ display:flex; flex-direction:column; align-items:center; }
+  .profile-stats strong{ font-family:'Chakra Petch',sans-serif; font-size:1.2rem; color:var(--ember); }
+  .profile-stats span{ font-size:.66rem; color:var(--ash); text-transform:uppercase; letter-spacing:.08em; }
+
+  /* ---- perfil enriquecido: fondo, logros, muro, facción, publicaciones ---- */
+  .profile-banner{
+    width:calc(100% + 3.2rem); margin:-1.6rem -1.6rem 0; height:8rem;
+    background:linear-gradient(160deg,#3a1a5c,#160c28); background-size:cover; background-position:center;
+    border-radius:20px 20px 0 0; flex:none;
+  }
+  .profile-avatar-wrap{ position:relative; width:fit-content; margin:-2.6rem auto 0; }
+  .profile-avatar-wrap .avatar-lg{ margin:0; box-shadow:0 0 0 4px rgba(20,18,24,1), 0 0 16px rgba(147,51,234,.3); }
+  /* Stage del avatar de perfil: el marco equipado (frame_png_url) es un
+     PNG de 1536x1536 con un agujero circular de 1130px de diámetro
+     centrado en 768,768 (margen de 203px). Por eso la foto ocupa el
+     73.57% (1130/1536) del stage, y el marco cubre el 100% encima. */
+  .profile-avatar-stage{
+    position:relative; width:7.6rem; height:7.6rem; margin:0 auto;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .profile-avatar-stage .avatar-lg{ width:5.59rem; height:5.59rem; font-size:2rem; }
+  .profile-avatar-frame-ring{
+    position:absolute; inset:0; background-size:contain; background-position:center; background-repeat:no-repeat;
+    pointer-events:none; z-index:2;
+  }
+  .profile-avatar-frame-ring[hidden]{ display:none; }
+  /* Marco global: mismo PNG con agujero circular (73.57% foto / 100%
+     marco) aplicado a CUALQUIER .avatar en el sitio (feed, chats,
+     comentarios, listas de miembros, chat de voz, etc.), no solo en
+     el perfil. Se activa poniendo data-frame-url + la variable
+     --avatar-frame-img en el propio span.avatar (ver avatarSpanHtml
+     y applyFrameToDom en app-01-core.js). */
+  .avatar{ position:relative; }
+  .avatar[data-frame-url]::after{
+    content:''; position:absolute; inset:-18%;
+    background-image:var(--avatar-frame-img);
+    background-size:contain; background-position:center; background-repeat:no-repeat;
+    pointer-events:none; z-index:2;
+  }
+  .profile-status-dot{
+    position:absolute; bottom:.15rem; right:.15rem; width:.85rem; height:.85rem; border-radius:50%;
+    background:var(--signal); box-shadow:0 0 0 3px rgba(20,18,24,1), 0 0 8px rgba(79,143,91,.7);
+  }
+  .profile-status-dot[hidden]{ display:none; }
+
+  /* ================= MENÚ DE TRES PUNTITOS (⋮) =================
+     Compartir / Reportar. Se pega junto a mensajes, publicaciones,
+     perfiles, marcos y burbujas con kebabMenuHtml() (app-20-report.js).
+     margin-left:auto lo manda al borde derecho del contenedor flex en
+     el que esté (cabecera de post, fila de chat, etc.) sin importar
+     qué más haya adentro. */
+  .kebab-menu{ position:relative; flex:none; margin-left:auto; align-self:flex-start; }
+  .kebab-btn{
+    width:1.8rem; height:1.8rem; font-size:1rem; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ash); background:none; border:none; border-radius:50%; cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .kebab-btn:hover{ background:rgba(255,255,255,.08); color:var(--bone); }
+  .kebab-dropdown{
+    position:absolute; top:2.1rem; right:0; z-index:30;
+    display:flex; flex-direction:column; min-width:9.5rem;
+    background:rgba(18,15,26,.98); border:1px solid rgba(255,255,255,.1); border-radius:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+    overflow:hidden; padding:.3rem;
+  }
+  .kebab-dropdown[hidden]{ display:none; }
+  .kebab-item{
+    display:flex; align-items:center; gap:.5rem; text-align:left;
+    background:none; border:none; border-radius:7px; cursor:pointer;
+    color:var(--bone); font-family:'IBM Plex Mono',monospace; font-size:.8rem;
+    padding:.55rem .6rem;
+  }
+  .kebab-item:hover{ background:rgba(255,255,255,.06); }
+  .kebab-item-danger{ color:#f87171; }
+  .kebab-item-danger:hover{ background:rgba(248,113,113,.1); }
+
+  /* Modal de reportar: 2 capturas obligatorias + motivo + aceptación
+     de que un reporte falso puede tener sanciones. */
+  .report-body{ display:flex; flex-direction:column; gap:.7rem; padding:1rem 1.2rem 1.3rem; }
+  .report-field-label{ font-size:.78rem; color:var(--ash); font-family:'IBM Plex Mono',monospace; }
+  .report-shots-row{ display:flex; gap:.6rem; flex-wrap:wrap; }
+  .report-shot-picker{
+    flex:1; min-width:8rem; display:flex; flex-direction:column; align-items:center; gap:.3rem;
+    padding:.8rem .6rem; border:1px dashed rgba(255,255,255,.18); border-radius:10px;
+    cursor:pointer; text-align:center; transition:border-color .15s ease;
+  }
+  .report-shot-picker:hover{ border-color:var(--ember); }
+  .report-shot-btn{ font-size:.82rem; color:var(--bone); }
+  .report-shot-name{
+    font-size:.68rem; color:var(--ash); max-width:100%; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap;
+  }
+  .report-reason{
+    width:100%; resize:vertical; min-height:5rem;
+    background:rgba(255,255,255,.05); border:1px solid var(--glass-border); border-radius:10px;
+    padding:.7rem .85rem; color:var(--bone); font-family:'IBM Plex Mono',monospace; font-size:.85rem;
+  }
+  .report-accept-row{
+    display:flex; align-items:flex-start; gap:.55rem; font-size:.76rem; color:var(--ash); line-height:1.4;
+    cursor:pointer;
+  }
+  .report-accept-row input{ margin-top:.15rem; flex:none; }
+
+  /* Botón de reportar dentro de la ZCard: flota arriba a la izquierda
+     del botón de cerrar, sin moverse cuando cambia el contenido. */
+  .zcard-kebab{ position:absolute; top:1rem; right:3.1rem; z-index:5; }
+  .zcard-kebab:empty{ display:none; }
+  .zcard-kebab .kebab-dropdown{ top:2.1rem; right:0; }
+
+  /* Comunidades del perfil: tira horizontal arriba, con una insignia
+     chiquita si es creador (👑) o admin/co-admin (⚙) de esa comunidad. */
+  .profile-communities-strip{
+    display:flex; gap:.55rem; overflow-x:auto; padding:.7rem 0 .2rem; margin-top:.4rem;
+  }
+  .profile-communities-strip[hidden]{ display:none; }
+  .profile-community-chip{
+    position:relative; flex:none; width:3rem; display:flex; flex-direction:column; align-items:center; gap:.25rem;
+    cursor:pointer; background:none; border:none; padding:0;
+  }
+  .profile-community-chip .avatar{ width:2.6rem; height:2.6rem; }
+  .profile-community-chip-name{
+    font-size:.58rem; color:var(--ash); max-width:3.2rem; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; text-align:center;
+  }
+  .profile-community-chip-badge{
+    position:absolute; top:-.2rem; right:-.1rem; font-size:.68rem; line-height:1;
+    background:rgba(7,6,10,.9); border-radius:50%; padding:.15rem; box-shadow:0 0 0 2px rgba(20,18,24,1);
+  }
+
+  /* Ver foto de perfil en grande, estilo "story" de Instagram: foto
+     circular centrada, marco (si tiene uno equipado) alrededor. */
+  .avatar-view-backdrop{
+    z-index:140; background:rgba(4,3,7,.94);
+    display:none; flex-direction:column; align-items:center; justify-content:center; gap:1rem;
+  }
+  .avatar-view-backdrop.open{ display:flex; }
+  .avatar-view-close{ position:absolute; top:1rem; right:1rem; }
+  .avatar-view-stage{
+    position:relative; width:min(78vw, 20rem); aspect-ratio:1/1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .avatar-view-photo{
+    width:73.57%; height:73.57%; border-radius:50%; font-size:2.4rem;
+    box-shadow:0 0 0 3px rgba(20,18,24,1), 0 0 24px rgba(147,51,234,.35);
+    position:relative; z-index:1;
+  }
+  .avatar-view-frame-ring{
+    position:absolute; inset:0; background-size:contain; background-position:center; background-repeat:no-repeat;
+    pointer-events:none; z-index:2;
+  }
+  .avatar-view-frame-ring[hidden]{ display:none; }
+  .avatar-view-name{ color:var(--bone); font-family:'Chakra Petch',sans-serif; font-size:1rem; }
+  .avatar-view-find-frame[hidden]{ display:none; }
+
+  .profile-handle{ color:var(--ash); font-size:.82rem; margin-top:.15rem; }
+  .profile-online{ color:var(--signal); font-size:.76rem; font-weight:600; margin-top:.3rem; }
+  .profile-online[hidden]{ display:none; }
+  .profile-badges{ display:flex; justify-content:center; gap:.6rem; margin:.8rem 0 .1rem; cursor:pointer; }
+  /* Medalla: aro con degradado dorado/ember (como una medalla real) en
+     vez del círculo punteado plano de antes; solo la insignia "vacía"
+     (todavía sin conseguir) se queda plana y transparente. */
+  .profile-badge-slot{
+    width:2.5rem; height:2.5rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:1.05rem; background:rgba(239,233,225,.04); border:1px dashed rgba(239,233,225,.16); flex:none;
+    transition:border-color .15s, transform .15s; position:relative; padding:.3rem; box-sizing:border-box;
+  }
+  .profile-badge-slot.filled{
+    border:2px solid transparent; background:
+      linear-gradient(#151019,#151019) padding-box,
+      linear-gradient(135deg,#ffd98a,#a855f7 55%,#ffd98a) border-box;
+    box-shadow:0 2px 8px rgba(168,85,247,.35), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .profile-badges:hover .profile-badge-slot{ border-color:rgba(147,51,234,.55); transform:translateY(-1px); }
+  .profile-badges:hover .profile-badge-slot.filled{ transform:translateY(-2px) scale(1.04); }
+  .achv-gallery-hint{ text-align:center; color:var(--ash); font-size:.78rem; margin:-.3rem 0 .9rem; }
+  .achv-gallery-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(128px,1fr)); gap:.7rem; padding:0 1.1rem 1.1rem;
+  }
+  .achv-card{
+    border:1px solid rgba(239,233,225,.12); border-radius:14px; padding:1rem .6rem .9rem; text-align:center;
+    background:rgba(0,0,0,.28);
+  }
+  .achv-card.earned{ border-color:rgba(168,85,247,.4); background:rgba(147,51,234,.08); }
+  .achv-card.locked{ opacity:.4; filter:grayscale(.7); }
+  .achv-card.unclaimed{
+    border-color:rgba(255,217,138,.55); background:rgba(255,217,138,.07);
+    animation:achvUnclaimedGlow 2.2s ease-in-out infinite;
+  }
+  @keyframes achvUnclaimedGlow{
+    0%,100%{ box-shadow:0 0 0 rgba(255,217,138,0); }
+    50%{ box-shadow:0 0 16px rgba(255,217,138,.35); }
+  }
+  /* Medalla grande de la galería: aro dorado/ember con brillo diagonal,
+     como una medalla de verdad, no un ícono plano flotando. */
+  .achv-card-icon{
+    width:4.1rem; height:4.1rem; margin:0 auto .5rem; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:1.8rem;
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.22), transparent 55%), linear-gradient(155deg,#2a2033,#171019);
+    border:2px solid transparent; position:relative; overflow:hidden;
+  }
+  .achv-card.earned .achv-card-icon, .achv-card.unclaimed .achv-card-icon{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.3), transparent 55%), linear-gradient(155deg,#3a1a5c,#1a0f2c);
+    border-color:transparent;
+    box-shadow:0 0 0 2px #a855f7, 0 0 0 4px rgba(255,217,138,.55), 0 4px 12px rgba(168,85,247,.4);
+  }
+  .achv-card.locked .achv-card-icon{ box-shadow:inset 0 0 0 1px rgba(239,233,225,.08); }
+  .achv-card-name{ font-weight:600; font-size:.8rem; }
+  .achv-card-desc{ font-size:.7rem; color:var(--ash); margin-top:.3rem; line-height:1.3; }
+  .achv-card-date{ font-size:.62rem; color:var(--signal); margin-top:.4rem; text-transform:uppercase; letter-spacing:.03em; }
+  .achv-claim-btn{ margin-top:.55rem; font-size:.68rem; padding:.4rem .7rem; }
+  .achv-icon-img{ display:block; object-fit:contain; }
+  .profile-badge-slot .achv-icon-img{ width:100%; height:100%; }
+  .zcard-badge .achv-icon-img{ width:100%; height:100%; }
+  .achv-card-icon .achv-icon-img{ width:2.4rem; height:auto; margin:0 auto; position:relative; z-index:1; }
+  .achievement-manage-icon .achv-icon-img{ width:1.7rem; height:auto; }
+  .profile-stats{
+    background:rgba(0,0,0,.32); border:1px solid rgba(239,233,225,.08); border-radius:16px;
+    padding:.9rem .6rem; position:relative;
+  }
+  .profile-stats div{ flex:1; position:relative; }
+  .profile-stats div:not(:last-child)::after{
+    content:''; position:absolute; top:.1rem; bottom:.1rem; right:0; width:1px; background:rgba(239,233,225,.1);
+  }
+
+  /* seguidores / siguiendo / visitas: tocables, abren la lista */
+  .profile-stats .stat-btn{
+    flex:1; position:relative;
+    display:flex; flex-direction:column; align-items:center;
+    background:none; border:none; padding:.2rem 0; margin:0;
+    font-family:inherit; color:inherit; cursor:pointer;
+    border-radius:10px;
+    transition:background .15s ease;
+  }
+  .profile-stats .stat-btn:hover, .profile-stats .stat-btn:focus-visible{ background:rgba(239,233,225,.06); outline:none; }
+  .profile-stats .stat-btn:not(:last-child)::after{
+    content:''; position:absolute; top:.1rem; bottom:.1rem; right:0; width:1px; background:rgba(239,233,225,.1);
+  }
+
+  /* ---- Modal: lista de seguidores / seguidos / visitas ---- */
+  .social-list-row{
+    display:flex; align-items:center; gap:.7rem;
+    padding:.65rem .3rem; border-radius:12px; cursor:pointer;
+    transition:background .15s ease;
+  }
+  .social-list-row:hover{ background:rgba(239,233,225,.05); }
+  .social-list-row .avatar{ flex:none; }
+  .social-list-row-info{ flex:1; min-width:0; text-align:left; }
+  .social-list-row-name{ font-weight:600; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .social-list-row-meta{ font-size:.74rem; color:var(--ash); margin-top:.1rem; }
+  .social-list-row-chevron{ flex:none; width:1rem; height:1rem; color:var(--ash); }
+  .profile-actions-row{ display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.4rem; }
+  .profile-actions-row .terminal-btn{
+    flex:1 1 auto; min-width:5.2rem;
+    padding:.6rem .9rem; font-size:.72rem; letter-spacing:.02em; white-space:nowrap;
+  }
+  .profile-actions-row .btn-follow{
+    background:rgba(58,141,214,.16); border-color:rgba(58,141,214,.55); color:#7fc0ff;
+  }
+  .profile-actions-row .btn-follow:hover{ background:rgba(58,141,214,.28); }
+  .profile-actions-row .btn-chat{
+    background:rgba(79,143,91,.16); border-color:rgba(79,143,91,.55); color:#7fe0a0;
+  }
+  .profile-actions-row .btn-chat:hover{ background:rgba(79,143,91,.28); }
+  .profile-section{ text-align:left; margin-top:1.3rem; padding-top:1.1rem; border-top:1px solid rgba(239,233,225,.08); }
+  .profile-section h4{ font-family:'Chakra Petch',sans-serif; font-size:.9rem; margin-bottom:.7rem; color:var(--bone); }
+  .profile-section.about-card{
+    background:rgba(0,0,0,.55); border:1px solid rgba(239,233,225,.06); border-radius:16px;
+    padding:1.1rem 1.1rem 1.3rem; margin-top:1.4rem;
+  }
+  .profile-section.about-card h4{ font-size:1.05rem; margin-bottom:1rem; }
+  .about-row{
+    display:flex; align-items:center; gap:.6rem; padding:.55rem .1rem; margin-bottom:.2rem;
+  }
+  .about-row-bar{
+    width:3px; align-self:stretch; border-radius:2px; background:linear-gradient(180deg,#3a8dd6,#4fb0a8); flex:none;
+  }
+  .about-row-icon{ width:1.1rem; height:1.1rem; flex:none; color:var(--ash); }
+  .about-row-label{ font-weight:600; font-size:.86rem; flex:1; }
+  .about-row-chevron{ width:1rem; height:1rem; color:var(--ash); flex:none; }
+  .about-value{ font-size:.82rem; color:var(--ash); padding:0 0 .8rem .1rem; }
+  .about-value:last-child{ padding-bottom:0; }
+  .profile-flag{
+    display:inline-flex; align-items:center; gap:.45rem; padding:.4rem .85rem; border-radius:999px;
+    background:rgba(147,51,234,.1); border:1px solid rgba(147,51,234,.3); font-size:.8rem;
+    color:var(--bone); font-family:inherit; cursor:pointer; margin:0 .4rem .4rem 0;
+  }
+  .profile-flag:hover{ border-color:var(--ember); color:var(--ember); }
+  #factionFlagWrap{ display:flex; flex-wrap:wrap; }
+  .profile-empty-hint{ font-size:.8rem; color:var(--ash); }
+  .wall-note{ padding:.7rem .8rem; border-radius:10px; background:rgba(239,233,225,.04); margin-bottom:.6rem; }
+  .wall-note-head{ display:flex; justify-content:space-between; align-items:center; font-size:.74rem; color:var(--ash); margin-bottom:.3rem; }
+  .wall-note-body{ font-size:.85rem; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+  .wall-note-del{ background:none; border:none; color:var(--ash); cursor:pointer; font-size:.74rem; padding:0; }
+  .wall-note-del:hover{ color:#e05252; }
+  .wall-write{ display:flex; gap:.5rem; margin-top:.8rem; align-items:flex-start; }
+  .wall-write textarea{ flex:1; resize:vertical; min-height:2.4rem; }
+  .profile-post-item{ padding:.65rem 0; border-bottom:1px solid rgba(239,233,225,.06); cursor:pointer; }
+  .profile-post-item:last-child{ border-bottom:none; }
+  .profile-post-title{ font-weight:600; font-size:.88rem; }
+  .profile-post-excerpt{ font-size:.78rem; color:var(--ash); margin-top:.15rem; }
+  .profile-settings-panel{ text-align:left; margin-top:.4rem; }
+  .achievement-manage-row{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.5rem 0; border-bottom:1px solid rgba(239,233,225,.06); }
+  .achievement-manage-info{ display:flex; align-items:center; gap:.6rem; font-size:.84rem; }
+  .achievement-manage-icon{ font-size:1.2rem; }
+  .achievement-manage-row .link-btn{ font-size:.76rem; }
+
+  /* ================= ZCARD (tarjeta rápida de perfil) =================
+     Se abre al tocar el nombre o la foto de cualquier usuario en
+     publicaciones, chats, comunidades, círculos, etc. Toda la tarjeta
+     es tocable y lleva al perfil completo (openProfile). */
+  .avatar-link{ cursor:pointer; }
+  .zcard-backdrop{ z-index:65; }
+  .zcard-modal{
+    max-width:22rem; padding:0; overflow:hidden; cursor:pointer;
+    animation:zcardPop .18s ease;
+  }
+  @keyframes zcardPop{ from{ transform:scale(.94); opacity:0; } to{ transform:scale(1); opacity:1; } }
+  .zcard-banner{
+    width:100%; height:6rem;
+    background:linear-gradient(135deg,#241a2c,#120e16); background-size:cover; background-position:center;
+  }
+  .zcard-close{
+    position:absolute; top:.6rem; right:.6rem; width:2rem; height:2rem; border-radius:50%;
+    background:rgba(7,6,10,.55); border:1px solid rgba(239,233,225,.2); color:var(--bone);
+    font-size:.85rem; line-height:1; cursor:pointer; z-index:2;
+  }
+  .zcard-body{ padding:0 1.4rem 1.4rem; text-align:center; }
+  .zcard-avatar-wrap{ width:fit-content; margin:-2.4rem auto 0; }
+  .zcard-avatar-wrap .avatar-lg{ margin:0; box-shadow:0 0 0 4px rgba(20,18,24,1), 0 0 16px rgba(147,51,234,.3); }
+  .zcard-name{ font-family:'Chakra Petch',sans-serif; font-size:1.1rem; font-weight:600; margin-top:.6rem; }
+  .zcard-handle{ color:var(--ash); font-size:.78rem; margin-top:.1rem; }
+  .zcard-badges{ display:flex; justify-content:center; gap:.4rem; margin:.6rem 0 0; }
+  .zcard-badges .zcard-badge{
+    width:1.8rem; height:1.8rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:.9rem; background:rgba(147,51,234,.1); border:1px solid rgba(147,51,234,.35);
+  }
+  .zcard-meta{ color:var(--ash); font-size:.74rem; margin-top:.5rem; }
+  .zcard-stats{ display:flex; justify-content:center; gap:1.6rem; margin:.9rem 0; }
+  .zcard-stats div{ display:flex; flex-direction:column; align-items:center; }
+  .zcard-stats strong{ font-family:'Chakra Petch',sans-serif; font-size:1.05rem; color:var(--ember); }
+  .zcard-stats span{ font-size:.62rem; color:var(--ash); text-transform:uppercase; letter-spacing:.08em; }
+  .zcard-content-placeholder{
+    font-size:.8rem; color:var(--ash); background:rgba(239,233,225,.04); border-radius:10px;
+    padding:1.1rem .8rem; margin-bottom:1rem;
+  }
+  .zcard-view-btn{ pointer-events:none; }
+
+  .privacy-list{ text-align:left; font-size:.8rem; color:#d8d0c6; line-height:2; margin:1rem 0 1.4rem; }
+  .privacy-list b{ color:var(--bone); }
+  .privacy-note{ font-size:.76rem; color:var(--ash); line-height:1.6; margin-bottom:1.2rem; }
+
+  /* ================= TOASTS ================= */
+  .toast-container{
+    position:fixed; bottom:1.4rem; right:1.4rem; z-index:80;
+    display:flex; flex-direction:column; gap:.6rem;
+    align-items:flex-end;
+  }
+  .toast{
+    background:var(--void-2);
+    border:1px solid rgba(147,51,234,.35);
+    color:var(--bone);
+    font-size:.78rem;
+    padding:.8rem 1.1rem;
+    box-shadow:0 12px 30px rgba(0,0,0,.5);
+    animation:toastIn .25s ease;
+    max-width:20rem;
+  }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+
+  /* ================= COMUNIDADES ================= */
+  .community-nav-btn{ width:100%; margin-bottom:.9rem; }
+
+  .feed-shortcut-row{ display:flex; gap:.7rem; margin:1rem 0; }
+  .feed-shortcut-pill{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:.5rem;
+    padding:.75rem 1rem; border-radius:12px; cursor:pointer;
+    font-family:'Chakra Petch',sans-serif; font-weight:700; letter-spacing:.03em; font-size:.9rem;
+    border:1px solid; transition:transform .12s ease, filter .15s ease;
+  }
+  .feed-shortcut-pill:hover{ filter:brightness(1.12); }
+  .feed-shortcut-pill:active{ transform:scale(.97); }
+  .feed-shortcut-pill svg{ width:17px; height:17px; flex:none; }
+  .feed-shortcut-pill.parties{
+    color:var(--ember); border-color:rgba(147,51,234,.35);
+    background:linear-gradient(135deg, rgba(147,51,234,.16), rgba(147,51,234,.04));
+  }
+  .feed-shortcut-pill.circles{
+    color:#38bdf8; border-color:rgba(56,189,248,.35);
+    background:linear-gradient(135deg, rgba(56,189,248,.16), rgba(56,189,248,.04));
+  }
+  .feed-shortcut-pill.activities{
+    color:#c084fc; border-color:rgba(192,132,252,.35);
+    background:linear-gradient(135deg, rgba(192,132,252,.16), rgba(192,132,252,.04));
+  }
+  .feed-shortcut-pill.bottle{
+    color:#34d399; border-color:rgba(52,211,153,.35);
+    background:linear-gradient(135deg, rgba(52,211,153,.16), rgba(52,211,153,.04));
+  }
+  @media (max-width:560px){
+    .feed-shortcut-row{ flex-wrap:wrap; }
+    .feed-shortcut-pill{ flex:1 1 calc(50% - .35rem); font-size:.78rem; padding:.65rem .6rem; }
+  }
+
+  /* ================= CAMPO DE ESTRELLAS (inicio) ================= */
+  #panel-list{ position:relative; }
+  .home-star-field{
+    position:absolute; inset:-1rem 0 auto 0; height:26rem;
+    pointer-events:none; overflow:hidden; z-index:-1;
+  }
+  .home-star{
+    position:absolute; border-radius:50%;
+    background:#fff;
+    box-shadow:0 0 6px 1px rgba(255,255,255,.75);
+    opacity:0;
+    animation: homeStarTwinkle var(--dur,4s) ease-in-out infinite;
+    animation-delay: var(--delay,0s);
+  }
+  @keyframes homeStarTwinkle{
+    0%{ opacity:0; transform:translateY(0) scale(.6); }
+    45%{ opacity:.95; transform:translateY(calc(var(--drift,0px) * -1)) scale(1); }
+    100%{ opacity:0; transform:translateY(var(--drift,0px)) scale(.6); }
+  }
+
+  /* ================= MEET (planeta + espiral de perfiles) ================= */
+  .activities-subhead{ font-family:'Chakra Petch',sans-serif; font-size:1rem; color:var(--bone); margin:.3rem 0 1rem; }
+  .meet-widget{
+    position:relative; width:100%; max-width:19rem; aspect-ratio:1/1;
+    margin:0 auto 1.8rem; z-index:1;
+  }
+  .planet-glow{
+    position:absolute; inset:8%; border-radius:50%;
+    background:radial-gradient(circle, rgba(147,51,234,.4), rgba(56,189,248,.18) 55%, transparent 72%);
+    filter:blur(18px);
+    animation: planetGlowPulse 5s ease-in-out infinite;
+  }
+  @keyframes planetGlowPulse{
+    0%,100%{ opacity:.55; transform:scale(.96); }
+    50%{ opacity:.95; transform:scale(1.05); }
+  }
+  .planet-logo-wrap{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:62%; aspect-ratio:1/1; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    animation: planetSpin 34s linear infinite;
+  }
+  @keyframes planetSpin{ from{ transform:translate(-50%,-50%) rotate(0deg); } to{ transform:translate(-50%,-50%) rotate(360deg); } }
+  .planet-logo-img{
+    width:100%; height:100%; object-fit:contain;
+    filter:drop-shadow(0 0 18px rgba(147,51,234,.55)) drop-shadow(0 0 34px rgba(56,189,248,.3));
+  }
+  .meet-orbit{ position:absolute; inset:0; }
+  /* Cada usuario RODEA al planeta en un anillo circular a radio constante
+     (nunca viaja hacia el centro): el "slot" gira alrededor del planeta y
+     el avatar, dentro de él, contra-gira a la misma velocidad para quedar
+     siempre "de pie" en vez de dar vueltas sobre sí mismo. */
+  .meet-orbit-slot{
+    position:absolute; top:50%; left:50%; width:0; height:0;
+    animation: meetOrbitSpin var(--dur, 18s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .meet-orbit-slot.reverse{ animation-direction: reverse; }
+  @keyframes meetOrbitSpin{
+    from{ transform:translate(-50%,-50%) rotate(0deg); }
+    to{ transform:translate(-50%,-50%) rotate(360deg); }
+  }
+  .meet-orbit-avatar{
+    position:absolute; top:-1.5rem; left:calc(min(var(--radius, 7rem), 38vw) - 1.5rem);
+    width:3rem; height:3rem; border-radius:50%;
+    border:2px solid rgba(192,132,252,.55);
+    background-size:cover; background-position:center; background-color:var(--void-2);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Chakra Petch',sans-serif; font-weight:700; color:var(--bone); font-size:.95rem;
+    cursor:pointer;
+    box-shadow:0 0 10px rgba(192,132,252,.35);
+    opacity:0;
+    animation: meetOrbitAvatarCycle var(--dur, 18s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .meet-orbit-slot.reverse .meet-orbit-avatar{ animation-direction: reverse; }
+  /* Contra-rotación (para no girar sobre sí mismo) + aparecer/desvanecer
+     suave en el mismo tramo invisible de cada vuelta. El cambio de qué
+     usuario se muestra (ver app-13-meet.js) ocurre justo en ese instante
+     invisible (0%/100%), nunca reiniciando ni cortando la animación. */
+  @keyframes meetOrbitAvatarCycle{
+    0%{ transform:rotate(0deg) scale(.55); opacity:0; }
+    8%{ transform:rotate(-28.8deg) scale(1); opacity:1; }
+    50%{ transform:rotate(-180deg) scale(1); opacity:1; }
+    92%{ transform:rotate(-331.2deg) scale(1); opacity:1; }
+    100%{ transform:rotate(-360deg) scale(.55); opacity:0; }
+  }
+
+  .meet-status-bar{
+    display:flex; align-items:center; justify-content:center; gap:.6rem;
+    padding:.8rem; margin:0 0 1rem; border-radius:12px;
+    border:1px solid rgba(192,132,252,.3); background:rgba(192,132,252,.06);
+    font-size:.82rem; color:var(--bone);
+  }
+
+  /* ---- "Fiestas en vivo": tarjeta con pestañas de categoría y fila
+     horizontal de miniaturas, al inicio del feed ---- */
+  .live-parties-card{
+    margin-bottom:1.3rem; padding:.85rem .9rem 1rem;
+    border-radius:16px;
+    border:1px solid rgba(168,85,247,.28);
+    background:linear-gradient(160deg, rgba(88,28,135,.35), rgba(15,10,24,.65) 60%);
+  }
+  .live-parties-head{ display:flex; align-items:center; gap:.4rem; margin-bottom:.55rem; cursor:pointer; }
+  .live-parties-icon{ font-size:.95rem; line-height:1; }
+  .live-parties-title{
+    font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:.92rem;
+    color:var(--bone); letter-spacing:.01em;
+  }
+  .live-parties-chevron{ margin-left:auto; color:var(--ash); font-size:1.1rem; line-height:1; }
+  .live-parties-tags{
+    display:flex; align-items:center; gap:.35rem; overflow-x:auto; scrollbar-width:none;
+    padding-bottom:.6rem; margin-bottom:.15rem;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .live-parties-tags::-webkit-scrollbar{ display:none; }
+  .live-parties-tag{
+    flex:none; background:none; border:none; padding:0; cursor:pointer;
+    font-size:.66rem; color:var(--ash); white-space:nowrap; transition:color .15s ease;
+  }
+  .live-parties-tag.active{ color:var(--bone); font-weight:600; }
+  .live-parties-tag:hover{ color:var(--bone); }
+  .live-parties-tag-sep{ color:rgba(255,255,255,.18); font-size:.6rem; flex:none; }
+  .live-parties-row{ display:flex; gap:.65rem; overflow-x:auto; scrollbar-width:none; padding-top:.75rem; }
+  .live-parties-row::-webkit-scrollbar{ display:none; }
+  .live-parties-empty{ font-size:.72rem; color:var(--ash); padding:.4rem 0; }
+  .live-party-card{ flex:none; width:4.6rem; cursor:pointer; text-align:center; }
+  .live-party-thumb{
+    position:relative; width:4.6rem; height:4.6rem; border-radius:12px;
+    background-size:cover; background-position:center;
+    background-color:rgba(147,51,234,.12);
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .live-party-fallback{
+    font-family:'Chakra Petch',sans-serif; font-size:1.15rem; font-weight:700; color:rgba(147,51,234,.55);
+  }
+  .live-party-name{
+    margin-top:.35rem; font-size:.64rem; color:var(--bone);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  #panel-communities{ width:100%; max-width:100%; box-sizing:border-box; overflow-x:hidden; }
+
+  .communities-head{
+    display:flex; align-items:center; gap:.8rem; flex-wrap:wrap;
+    margin-bottom:1.1rem;
+    width:100%; box-sizing:border-box;
+  }
+  .communities-head h2{ flex:1; min-width:8rem; text-align:left; font-family:'Chakra Petch',sans-serif; font-size:1.2rem; }
+
+  .community-tag-pills{
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:.6rem;
+    padding-bottom:1rem; margin-bottom:.4rem;
+    width:100%; box-sizing:border-box;
+  }
+  @media(min-width:560px){ .community-tag-pills{ grid-template-columns:repeat(3, 1fr); } }
+  @media(min-width:900px){ .community-tag-pills{ grid-template-columns:repeat(4, 1fr); } }
+  .tag-picker{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.3rem; }
+  .community-tag-pill{
+    display:flex; align-items:center; gap:.5rem;
+    padding:.75rem 1rem; border-radius:12px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+    font-size:.8rem; font-weight:600; color:var(--ash);
+    border:1px solid rgba(255,255,255,.09);
+    background:rgba(255,255,255,.03);
+    cursor:pointer; transition:all .15s ease;
+  }
+  .community-tag-pill:hover{ border-color:rgba(147,51,234,.3); color:var(--bone); }
+  .community-tag-pill.active{ border-color:var(--ember); color:var(--ember); background:rgba(147,51,234,.1); }
+
+  /* ---------- Círculos: grid de categorías + pestañas de orden + lista ---------- */
+  .circle-category-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:.6rem;
+    margin:.2rem 0 .9rem;
+  }
+  .circle-category-item{
+    display:flex; flex-direction:column; align-items:center; gap:.35rem;
+    background:none; border:none; cursor:pointer; padding:.3rem 0;
+    color:var(--ash); font-family:inherit;
+  }
+  .circle-category-icon{
+    width:3.1rem; height:3.1rem; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem; background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+    transition:all .15s ease;
+  }
+  .circle-category-item:hover .circle-category-icon{ border-color:rgba(147,51,234,.35); }
+  .circle-category-item.active .circle-category-icon{
+    border-color:var(--ember); background:rgba(147,51,234,.14);
+    box-shadow:0 0 12px rgba(147,51,234,.35);
+  }
+  .circle-category-item.active{ color:var(--ember); }
+  .circle-category-label{ font-size:.62rem; text-align:center; line-height:1.15; }
+
+  .circle-sort-tabs{ margin-bottom:.9rem; border-radius:10px; }
+  .circle-sort-tabs .tab{ flex:1; text-align:center; }
+
+  .circle-row-list{ display:flex; flex-direction:column; gap:.6rem; }
+  .circle-row{
+    display:flex; gap:.8rem; align-items:flex-start; cursor:pointer;
+    background:var(--void-2); border:1px solid rgba(255,255,255,.07);
+    border-radius:12px; padding:.7rem .8rem;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .circle-row:hover{ border-color:rgba(147,51,234,.4); transform:translateY(-2px); }
+  .circle-row-thumb{
+    flex:none; width:3.4rem; height:3.4rem; border-radius:12px;
+    background-size:cover; background-position:center;
+    background-color:rgba(147,51,234,.1);
+    display:flex; align-items:center; justify-content:center; font-size:1.4rem;
+  }
+  .circle-row-main{ flex:1; min-width:0; }
+  .circle-row-top{ display:flex; align-items:center; gap:.4rem; }
+  .circle-row-name{ font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:.95rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .circle-row-mine{ font-size:.62rem; color:var(--ember); font-weight:600; white-space:nowrap; }
+  .circle-row-sub{ font-size:.72rem; color:var(--ash); margin-top:.15rem; }
+  .circle-row-meta{ margin-top:.3rem; }
+  .circle-row-members{ font-size:.72rem; color:var(--ash); }
+  .circle-row-desc{ font-size:.78rem; color:var(--ash); margin-top:.35rem; line-height:1.4; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+
+  .community-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(7.8rem, 1fr)); gap:.7rem;
+  }
+  @media(min-width:680px){ .community-grid{ grid-template-columns:repeat(auto-fill, minmax(8.5rem, 1fr)); } }
+  @media(min-width:1080px){ .community-grid{ grid-template-columns:repeat(auto-fill, minmax(9.5rem, 1fr)); } }
+
+  .community-card{
+    position:relative; border-radius:10px; overflow:hidden; cursor:pointer;
+    background:var(--void-2); border:1px solid rgba(255,255,255,.07);
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .community-card:hover{ transform:translateY(-3px); border-color:rgba(147,51,234,.4); }
+  .community-card-banner{
+    position:relative; width:100%; aspect-ratio:1/1;
+    background-size:cover; background-position:center;
+    background-color:rgba(147,51,234,.08);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .community-card-banner .community-card-fallback{
+    font-family:'Chakra Petch',sans-serif; font-size:1.3rem; font-weight:700; color:rgba(147,51,234,.5);
+  }
+  .community-card-tag{
+    position:absolute; left:.35rem; bottom:1.5rem;
+    font-size:.52rem; letter-spacing:.03em;
+    padding:.16rem .4rem; border-radius:999px;
+    background:rgba(7,6,10,.82); color:var(--ember);
+  }
+  .community-card-badge{
+    position:absolute; top:.35rem; right:.35rem;
+    width:1.3rem; height:1.3rem; border-radius:50%;
+    background:var(--ember); color:var(--void);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .community-card-badge svg{ width:11px; height:11px; }
+
+  /* mini-fotos de los miembros más recién unidos, abajo a la izquierda
+     del banner: los más nuevos van adelante. Si hay más miembros de los
+     que caben, el último círculo muestra "···" en vez de una foto. */
+  .community-card-avatars{
+    position:absolute; left:.35rem; bottom:.35rem; z-index:2;
+    display:flex; align-items:center;
+  }
+  .community-card-avatars .avatar.community-card-avatar{
+    width:1.15rem; height:1.15rem; font-size:.46rem; flex:none;
+    border:1.5px solid var(--void-2); margin-left:-.42rem;
+    box-shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+  .community-card-avatars .avatar.community-card-avatar:first-child{ margin-left:0; }
+  .community-card-avatar-more{
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(7,6,10,.9) !important; color:var(--ash);
+    font-weight:700; letter-spacing:-1px;
+  }
+
+  /* mini badge de actividad activa (voz/cine/roleplay) en la esquina
+     de la card. El color de brillo cambia según la actividad; el icono
+     hoy es un emoji placeholder, listo para cambiarse por un logo. */
+  .community-activity-badge{
+    position:absolute; top:.35rem; left:.35rem; z-index:1;
+    width:1.3rem; height:1.3rem; border-radius:50%;
+    background:rgba(7,6,10,.85); border:1px solid rgba(255,255,255,.14);
+    display:flex; align-items:center; justify-content:center;
+    font-size:.62rem; line-height:1;
+  }
+  .community-activity-badge-icon{ position:relative; z-index:1; width:100%; height:100%; object-fit:contain; padding:.15rem; box-sizing:border-box; }
+  .community-activity-badge-pulse{
+    position:absolute; inset:-3px; border-radius:50%;
+    border:1.5px solid var(--signal);
+    animation:community-activity-pulse 1.8s ease-out infinite;
+  }
+  .community-activity-badge--voice{ box-shadow:0 0 6px rgba(79,143,91,.6); }
+  .community-activity-badge--cinema{ box-shadow:0 0 6px rgba(168,85,247,.6); }
+  .community-activity-badge--roleplay{ box-shadow:0 0 6px rgba(240,171,84,.55); }
+  @keyframes community-activity-pulse{
+    0%{ transform:scale(.85); opacity:.9; }
+    100%{ transform:scale(1.4); opacity:0; }
+  }
+  .community-card-body{ padding:.45rem .5rem .55rem; }
+  .community-card-name{
+    font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:.72rem; color:var(--bone);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .community-card-meta{ display:flex; align-items:center; justify-content:flex-end; margin-top:.3rem; }
+  .community-avatar-stack{ display:flex; }
+  .community-avatar-stack span{
+    width:1.35rem; height:1.35rem; border-radius:50%; border:2px solid var(--void-2);
+    margin-left:-.45rem; font-size:.52rem; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:600;
+  }
+  .community-avatar-stack span:first-child{ margin-left:0; }
+  .community-card-count{ font-size:.6rem; color:var(--ash); display:flex; align-items:center; gap:.2rem; flex:none; }
+
+  /* ---- vista de detalle de una comunidad ---- */
+  /* Layout tipo app de chat: el header/banner y la barra de voz NUNCA
+     se mueven; solo el área de mensajes tiene su propio scroll interno,
+     y el input queda siempre pegado abajo. */
+  .community-shell{
+    display:flex; flex-direction:column;
+    height:100dvh;
+    background-size:cover; background-position:center;
+  }
+  .community-fixed-top{ flex:none; }
+  .community-chat{ flex:1 1 auto; overflow-y:auto; min-height:0; }
+  .community-members-list{ flex:1 1 auto; overflow-y:auto; min-height:0; }
+  .community-chat-input-row, .community-join-bar, .community-composer-wrap{ flex:none; }
+  .community-header{ position:relative; border-bottom:1px solid rgba(255,255,255,.07); }
+  .community-banner-strip{
+    width:100%; height:2.6rem; background-size:cover; background-position:center;
+    background-color:rgba(147,51,234,.08); position:relative;
+    transition:height .18s ease;
+  }
+  /* Con una actividad prendida (cine, roleplay) el banner se achica al
+     mínimo: así el video/roleplay sube y deja más alto libre para leer
+     los mensajes de abajo, en vez de quedar empujado por el banner
+     completo. */
+  .community-header--activity .community-banner-strip{ height:1.1rem; }
+  .community-header--activity .community-header-bar{ margin-top:-.55rem; }
+  .community-banner-strip::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to bottom, rgba(7,6,10,.15), rgba(7,6,10,.92));
+  }
+  .community-header-bar{
+    display:flex; align-items:center; gap:.55rem;
+    padding:.4rem .9rem; margin-top:-1rem; position:relative; z-index:1;
+  }
+  .community-header-avatar{
+    width:2.1rem; height:2.1rem; border-radius:50%; flex:none;
+    background-size:cover; background-position:center;
+    border:2px solid var(--void); display:flex; align-items:center; justify-content:center;
+    font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:.82rem; color:var(--ember);
+    background-color:var(--void-2);
+  }
+  .community-header-name{ flex:1; min-width:0; }
+  .community-header-name h3{ font-family:'Chakra Petch',sans-serif; font-size:.9rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .community-header-sub{ font-size:.72rem; color:var(--ash); margin-top:.1rem; }
+  .community-header-actions{ display:flex; gap:.4rem; flex:none; }
+
+  .community-members-strip{
+    display:flex; align-items:center; gap:.8rem;
+    padding:.5rem 1.2rem; border-bottom:1px solid rgba(255,255,255,.06);
+    cursor:pointer;
+  }
+  .community-members-strip:hover{ background:rgba(147,51,234,.04); }
+  .community-members-count{ font-size:.85rem; color:var(--ash); }
+  .community-members-count b{ color:var(--bone); }
+
+  .community-members-list{ padding:.4rem 0; }
+  .community-member-row{
+    display:flex; align-items:center; gap:.8rem;
+    padding:.75rem 1.2rem; border-bottom:1px solid rgba(255,255,255,.045);
+  }
+  .community-member-row:last-child{ border-bottom:none; }
+  .community-member-name{ flex:1; min-width:0; font-size:.92rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .community-member-actions{ display:flex; gap:.4rem; flex:none; }
+
+  .role-tag{
+    font-size:.62rem; letter-spacing:.05em; text-transform:uppercase;
+    padding:.2rem .5rem; border-radius:4px; flex:none;
+  }
+  .role-tag.admin{ background:rgba(74,222,128,.14); color:#4ade80; border:1px solid rgba(74,222,128,.4); }
+  .role-tag.co_admin{ background:rgba(56,189,248,.14); color:#38bdf8; border:1px solid rgba(56,189,248,.4); }
+  .role-tag.member{ background:rgba(255,255,255,.05); color:var(--ash); border:1px solid rgba(255,255,255,.1); }
+
+  .community-chat{ display:flex; flex-direction:column; gap:.9rem; padding:1.2rem; }
+  .chat-system-msg{ text-align:center; font-size:.76rem; color:var(--ash); padding:.2rem 0; }
+  .chat-msg{ display:flex; gap:.7rem; align-items:flex-start; }
+  .chat-msg .avatar{ width:2.4rem; height:2.4rem; font-size:.82rem; flex:none; }
+  /* Columna del mensaje: el nombre y la hora viven AQUÍ, fuera de la
+     burbuja, para que la burbuja equipada (si la hay) nunca los tape.
+     Solo .chat-msg-body (el texto) va adentro de la burbuja. */
+  .chat-msg-col{ display:flex; flex-direction:column; max-width:78%; min-width:0; align-items:flex-start; }
+  .chat-msg-body{
+    background:rgba(255,255,255,.04); padding:.65rem .9rem; border-radius:12px;
+    max-width:100%; width:fit-content;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  /* Burbuja de chat equipada (chat_bubbles.bubble_png_url), aplicada por
+     applyBubbleToDom()/chatMsgBodyOpenTag() en app-01-core.js. Antes se
+     estiraba con background-size:100% 100% al tamaño real del mensaje,
+     lo que deformaba las esquinas/bordes del PNG en mensajes largos o
+     con varias líneas. Con border-image (recorte en 9 partes) las
+     esquinas mantienen su proporción real y solo se estira la parte de
+     en medio (ancho y alto), así que la burbuja se ve bien sin
+     importar cuánto texto tenga. La burbuja se ajusta al tamaño del
+     texto (width:fit-content + un mínimo chico) en vez de quedar
+     enorme para un mensaje de una palabra, y el texto queda centrado
+     en la zona clara del PNG gracias al padding parejo + flex center. */
+  .chat-msg-body[data-bubble-url]{
+    background:none; background-color:transparent;
+    border-style:solid; border-width:10px 14px;
+    border-image-source:var(--chat-bubble-img);
+    border-image-repeat:stretch; border-image-slice:38% 42% fill;
+    border-radius:0; text-align:center;
+    min-width:2.6rem; min-height:1.4rem;
+  }
+  .chat-msg-name{ font-size:.8rem; color:var(--ember); font-weight:600; margin-bottom:.3rem; display:flex; align-items:center; gap:.35rem; }
+  .chat-msg-text{ font-size:.95rem; color:var(--bone); line-height:1.5; word-break:break-word; }
+  .chat-msg-time{ font-size:.68rem; color:var(--ash); margin-top:.3rem; }
+
+  .community-chat-input-row{
+    display:flex; flex-direction:column; gap:.6rem; padding:.85rem 1.2rem 1rem;
+    border-top:1px solid var(--glass-border);
+    position:sticky; bottom:0;
+    background:linear-gradient(180deg, rgba(21,16,31,.32), rgba(10,7,19,.5));
+    backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%);
+  }
+  .composer-top-row{ display:flex; align-items:center; gap:.5rem; }
+  .composer-top-row input{
+    flex:1; font-size:.95rem; padding:.68rem 1.1rem;
+    background:rgba(255,255,255,.05); border:1px solid var(--glass-border);
+    border-radius:999px;
+  }
+  .composer-send-btn{ flex:none; }
+  .composer-icons-row{ display:flex; align-items:center; gap:.55rem; padding-left:.2rem; }
+  .community-join-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:.9rem 1rem; border-top:1px solid rgba(255,255,255,.07);
+    font-size:.82rem; color:var(--ash);
+    position:sticky; bottom:0; background:rgba(7,6,10,.6);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+
+  /* ================= MENSAJES PRIVADOS ================= */
+  .dm-card.pending{ border-color:rgba(168,85,247,.45); background:rgba(168,85,247,.08); }
+  .dm-card.pending .dm-card-preview{ color:var(--ember); font-weight:600; }
+  .dm-card.pending .dm-card-dot{ background:var(--ember); box-shadow:0 0 6px var(--ember); }
+
+  .dm-request-banner{
+    margin:.6rem .9rem 0; padding:.7rem .9rem; border-radius:12px;
+    background:var(--glass-1); border:1px solid var(--glass-border);
+    display:flex; flex-direction:column; gap:.55rem; font-size:.85rem; color:var(--bone);
+  }
+  .dm-request-actions{ display:flex; gap:.6rem; }
+  .dm-request-waiting{ color:var(--ash); }
+
+  /* ---- Barra de pestañas Privado/Salas/Invitaciones/Gestionados:
+     esto no tenía NINGÚN estilo antes, se veían como botones de
+     navegador sin diseño — por eso todo el apartado de Chats se veía
+     tan plano. ---- */
+  .chats-tabbar{
+    display:flex; gap:.2rem; margin:.3rem 0 1rem;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .chats-tab{
+    flex:1; background:none; border:none; cursor:pointer;
+    padding:.7rem .3rem; font-family:'Chakra Petch',sans-serif;
+    font-size:.8rem; font-weight:600; color:var(--ash);
+    display:flex; align-items:center; justify-content:center; gap:.4rem;
+    border-bottom:2px solid transparent;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .chats-tab:hover{ color:var(--bone); }
+  .chats-tab.active{ color:var(--ember); border-bottom-color:var(--ember); }
+  .chats-tab-dot{
+    width:6px; height:6px; border-radius:50%; flex:none;
+    background:#ef4444; box-shadow:0 0 6px rgba(239,68,68,.7);
+  }
+  .chats-tab-panel[hidden]{ display:none; }
+  .chats-tab-panel .thread-list{ display:flex; flex-direction:column; gap:.5rem; }
+
+  /* Celular angosto: "Invitaciones" es la palabra más larga de las 4
+     pestañas — sin esto, en pantallas de ~360px podía envolver a dos
+     líneas y esa pestaña (y por tanto la barra entera) se veía más
+     alta que el resto. Con menos padding/letra siempre cabe en una sola
+     línea, en las 4 pestañas por igual. */
+  @media (max-width:400px){
+    .chats-tab{ padding:.65rem .15rem; font-size:.7rem; gap:.25rem; }
+    .chats-tab-dot{ width:5px; height:5px; }
+  }
+
+  .dm-card{
+    display:flex; gap:.9rem; align-items:center; flex-wrap:nowrap;
+    background:rgba(255,255,255,.025);
+    border:1px solid rgba(239,233,225,.08);
+    border-radius:12px;
+    padding:.9rem 1rem;
+    min-height:3.6rem;
+    cursor:pointer;
+    transition:border-color .2s ease, background .2s ease, transform .15s ease;
+  }
+  .dm-card:hover{ border-color:rgba(56,189,248,.4); background:rgba(56,189,248,.05); transform:translateY(-1px); }
+  .dm-card .avatar{ width:2.7rem; height:2.7rem; font-size:.9rem; flex:none; }
+  .dm-card-main{ flex:1; min-width:0; }
+  .dm-card-top{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; }
+  .dm-card-name{ font-family:'Chakra Petch',sans-serif; font-size:.92rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dm-card-time{ font-size:.68rem; color:var(--ash); flex:none; }
+  .dm-card-preview{ font-size:.8rem; color:var(--ash); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:.15rem; }
+  .dm-card.unread .dm-card-preview{ color:var(--bone); font-weight:600; }
+  .dm-card.unread .dm-card-name{ color:#38bdf8; }
+  .dm-card-dot{ width:8px; height:8px; border-radius:50%; background:#38bdf8; box-shadow:0 0 6px #38bdf8; flex:none; }
+  .dm-card-kind-tag{
+    font-size:.6rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ash);
+    background:rgba(147,51,234,.14); border:1px solid rgba(147,51,234,.3); border-radius:5px;
+    padding:.1rem .35rem; margin-left:.35rem; vertical-align:middle;
+  }
+  /* Fila de "Rechazar"/"Unirme" en Invitaciones: sin esto, este era el
+     único bloque dentro de .dm-card sin estilo propio, así que se salía
+     del alto normal de la tarjeta (o los botones se envolvían en dos
+     líneas en pantallas angostas) y esa pestaña se veía de otro tamaño
+     que Privado/Salas/Gestionados. flex:none + nowrap la fija al mismo
+     alto que el resto, siempre. */
+  .chat-invite-actions{
+    display:flex; align-items:center; gap:.5rem; flex:none; flex-wrap:nowrap;
+  }
+  .chat-invite-actions .link-btn{ white-space:nowrap; }
+  .chat-invite-actions .terminal-btn.small{ white-space:nowrap; }
+
+  /* ---- Fijados: dos filas de burbujas arriba de la lista "Privado",
+     una para usuarios (DMs fijados) y otra para chats (grupos fijados).
+     Se mantiene presionada una tarjeta ~500ms para fijar/desfijar. ---- */
+  .pinned-rows{ display:flex; flex-direction:column; gap:.6rem; margin:.2rem 0 1rem; }
+  .pinned-rows[hidden]{ display:none; }
+  .pinned-row{ display:flex; gap:.7rem; overflow-x:auto; padding:.1rem 0; }
+  .pinned-row:empty{ display:none; }
+  .pinned-chip{
+    flex:none; display:flex; flex-direction:column; align-items:center; gap:.3rem; width:3.4rem;
+    background:none; border:none; cursor:pointer; padding:0;
+  }
+  .pinned-chip .avatar{
+    width:2.9rem; height:2.9rem; font-size:1rem;
+    box-shadow:0 0 0 2px rgba(7,6,10,1), 0 0 0 3.5px rgba(147,51,234,.55);
+  }
+  .pinned-chip-name{
+    font-size:.6rem; color:var(--ash); max-width:3.4rem; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; text-align:center;
+  }
+
+  .conversation-shell{ display:flex; flex-direction:column; height:100dvh; }
+  .conversation-header{
+    display:flex; align-items:center; gap:.7rem; flex:none;
+    padding:.7rem 1.2rem; border-bottom:1px solid rgba(255,255,255,.07);
+    background:rgba(7,6,10,.9);
+  }
+  .conversation-header .avatar{ width:2.4rem; height:2.4rem; font-size:.85rem; }
+  .conversation-header-name{ flex:1; min-width:0; font-family:'Chakra Petch',sans-serif; font-size:1rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+  .conversation-messages{ flex:1 1 auto; overflow-y:auto; min-height:0; display:flex; flex-direction:column; gap:.9rem; padding:1.2rem; }
+  .conversation-messages .chat-msg.mine{ flex-direction:row-reverse; }
+  .conversation-messages .chat-msg.mine .chat-msg-body{ background:rgba(56,189,248,.14); }
+  /* Si el mensaje tiene una burbuja equipada (data-bubble-url), esa PNG
+     manda: sin esto, el azul de "mine" de arriba se colaba detrás del
+     marco/burbuja transparente, dando ese tinte azul raro encima de la
+     foto/burbuja en privados. */
+  .conversation-messages .chat-msg.mine .chat-msg-body[data-bubble-url]{ background:none; background-color:transparent; }
+  .conversation-messages .chat-msg.mine .chat-msg-name{ display:none; }
+  .conversation-input-row{
+    display:flex; flex-direction:column; gap:.6rem; padding:.85rem 1.2rem calc(1rem + env(safe-area-inset-bottom)); flex:none;
+    border-top:1px solid rgba(255,255,255,.07);
+    background:linear-gradient(180deg, rgba(21,16,31,.32), rgba(10,7,19,.5));
+    backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%);
+  }
+
+  .community-settings-section{ margin-bottom:1.3rem; }
+
+  .circle-tabs{ margin:0; border-radius:0; background:rgba(255,255,255,.02); }
+  .circle-tabs .tab{ flex:none; padding:.45rem .9rem; font-size:.72rem; }
+
+  /* -------- Encabezado "bonito" del círculo -------- */
+  .circle-hero-header{ position:relative; }
+  .circle-hero-banner{ height:5.2rem; }
+  .circle-back-btn{
+    position:absolute; top:.5rem; left:.6rem; z-index:2;
+    background:rgba(7,6,10,.45); backdrop-filter:blur(6px);
+  }
+  .circle-hero-bar{
+    display:flex; align-items:flex-end; gap:.7rem;
+    padding:0 1rem .8rem; margin-top:-1.6rem; position:relative; z-index:1;
+  }
+  .circle-hero-icon{
+    width:3.6rem; height:3.6rem; border-radius:16px; flex:none;
+    background-size:cover; background-position:center;
+    border:3px solid var(--void); display:flex; align-items:center; justify-content:center;
+    font-size:1.5rem; background-color:var(--void-2);
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .circle-hero-info{ flex:1; min-width:0; padding-bottom:.1rem; }
+  .circle-hero-info h3{ font-family:'Chakra Petch',sans-serif; font-size:1.05rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .circle-hero-sub{ font-size:.74rem; color:var(--ash); margin-top:.15rem; }
+  .circle-hero-members{
+    display:flex; flex-direction:column; align-items:center; gap:.2rem;
+    flex:none; padding-bottom:.15rem;
+  }
+  .circle-hero-members span{ font-size:.62rem; color:var(--ash); white-space:nowrap; }
+  .circle-stack{ display:flex; }
+  .circle-stack-avatar{
+    width:1.6rem; height:1.6rem; font-size:.55rem; margin-left:-.5rem;
+    border:2px solid var(--void); cursor:pointer;
+  }
+  .circle-stack-avatar:first-child{ margin-left:0; }
+  .circle-hero-actions{ display:flex; gap:.3rem; flex:none; padding-bottom:.1rem; }
+  .circle-bell-btn.active{ color:var(--ember); }
+  .circle-announcement-bar{
+    padding:.55rem 1rem; font-size:.78rem; color:var(--ash);
+    background:rgba(255,255,255,.03); border-top:1px solid rgba(255,255,255,.06);
+    border-bottom:1px solid rgba(255,255,255,.06);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  /* -------- Cuerpo: info a la izquierda, pestañas a la derecha -------- */
+  .circle-body{ flex:1 1 auto; min-height:0; display:flex; overflow:hidden; }
+  .circle-aside{
+    width:15.5rem; flex:none; overflow-y:auto; padding:1rem .9rem;
+    border-right:1px solid rgba(255,255,255,.06);
+  }
+  .circle-main{ flex:1 1 auto; overflow-y:auto; min-height:0; }
+  .circle-aside-card{ display:flex; flex-direction:column; gap:.7rem; }
+  .circle-aside-card h4{ font-family:'Chakra Petch',sans-serif; font-size:.85rem; color:var(--bone); }
+  .circle-aside-desc{ font-size:.82rem; color:var(--ash); line-height:1.55; }
+  .circle-aside-stat{ display:flex; justify-content:space-between; font-size:.78rem; color:var(--ash); }
+  .circle-aside-stat b{ color:var(--bone); font-weight:600; }
+
+  .circle-custom-iframe{ width:100%; height:100%; min-height:60vh; border:0; }
+  .circle-custom-placeholder{
+    margin:1rem; padding:1.4rem; border:1px dashed; border-radius:12px;
+    display:flex; flex-direction:column; align-items:center; gap:.6rem; text-align:center;
+  }
+  .circle-custom-placeholder-dot{ width:.6rem; height:.6rem; border-radius:50%; }
+  .circle-custom-placeholder p{ font-size:.82rem; color:var(--ash); }
+
+  .circle-customtab-row{ display:flex; align-items:center; gap:.5rem; padding:.4rem 0; }
+  .circle-customtab-dot{ width:.55rem; height:.55rem; border-radius:50%; flex:none; }
+  .circle-customtab-name{ flex:1; font-size:.85rem; color:var(--bone); }
+
+  @media (max-width:640px){
+    .circle-body{ flex-direction:column; overflow-y:auto; }
+    .circle-aside{ width:auto; border-right:0; border-bottom:1px solid rgba(255,255,255,.06); }
+    .circle-main{ overflow-y:visible; }
+  }
+
+  /* Celular angosto: todo un poco más chico y sin desbordes. */
+  @media (max-width:480px){
+    .circle-hero-banner{ height:3.6rem; }
+    .circle-hero-bar{ gap:.4rem; padding:0 .7rem .55rem; margin-top:-1.15rem; flex-wrap:wrap; }
+    .circle-hero-icon{ width:2.5rem; height:2.5rem; border-radius:11px; font-size:1.05rem; border-width:2px; }
+    .circle-hero-info{ min-width:0; flex:1 1 auto; }
+    .circle-hero-info h3{ font-size:.86rem; }
+    .circle-hero-sub{ font-size:.64rem; }
+    .circle-hero-members{ order:3; flex-direction:row; gap:.35rem; padding-bottom:0; margin-left:2.9rem; }
+    .circle-hero-members span{ font-size:.6rem; }
+    .circle-stack-avatar{ width:1.15rem; height:1.15rem; font-size:.45rem; margin-left:-.4rem; }
+    .circle-hero-actions{ padding-bottom:0; }
+    .circle-announcement-bar{ padding:.4rem .7rem; font-size:.68rem; }
+    .circle-tabs .tab{ padding:.35rem .6rem; font-size:.64rem; }
+    .circle-aside{ padding:.7rem .7rem; }
+    .circle-aside-card{ gap:.5rem; }
+    .circle-aside-desc, .circle-aside-stat{ font-size:.72rem; }
+  }
+
+  /* ================= SALA DE CINE ================= */
+  .cinema-player-wrap{
+    width:100%; max-width:calc(34vh * 16 / 9); aspect-ratio:16/9; max-height:34vh;
+    background:#000; flex:none; position:relative; margin:0 auto;
+  }
+  @media (max-width:640px){
+    /* En celular, banner + header + video + fila de participantes +
+       controles no pueden comerse casi toda la pantalla: si no, el
+       chat de abajo queda reducido a una rendija. Un video más chico
+       aquí deja bastante más alto disponible para leer los mensajes. */
+    .cinema-player-wrap{ max-width:calc(24vh * 16 / 9); max-height:24vh; }
+  }
+  .cinema-player-wrap.cinema-expanded{
+    position:fixed; inset:0; z-index:80; width:100vw; height:100vh;
+    max-width:none; max-height:none; aspect-ratio:auto; margin:0; border-radius:0;
+  }
+  .cinema-player-inner{ width:100%; height:100%; position:relative; }
+  .cinema-player-wrap iframe, .cinema-player-wrap video{ width:100%; height:100%; display:block; border:none; }
+  .cinema-player-empty{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:var(--ash); font-size:.82rem; text-align:center; padding:1rem;
+  }
+  .cinema-corner-controls{
+    position:absolute; top:.5rem; right:.5rem; z-index:6;
+    display:flex; align-items:center; gap:.35rem;
+  }
+  .cinema-corner-controls .icon-btn{
+    width:1.9rem; height:1.9rem; border-radius:8px; color:var(--bone);
+    background:rgba(7,6,10,.55); backdrop-filter:blur(6px);
+  }
+  .cinema-corner-controls .icon-btn svg{ width:15px; height:15px; }
+  .cinema-corner-controls .icon-btn:hover{ background:rgba(147,51,234,.4); color:var(--ember); }
+  .cinema-options-popup{
+    display:none; flex-direction:column; gap:.55rem;
+    position:absolute; top:calc(100% + 8px); right:.5rem;
+    width:15.5rem; padding:.8rem;
+    background:rgba(20,18,24,.94); backdrop-filter:blur(16px);
+    border:1px solid rgba(147,51,234,.18); border-radius:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.55);
+    z-index:7;
+  }
+  .cinema-options-popup.open{ display:flex; }
+  .cinema-options-popup label{ font-size:.66rem; color:var(--ash); text-transform:uppercase; letter-spacing:.05em; }
+  .cinema-option-row{ display:flex; gap:.4rem; }
+  .cinema-options-popup input[type=text]{ flex:1; font-size:.8rem; padding:.5rem .7rem; }
+  .cinema-upload-btn{
+    display:flex; align-items:center; justify-content:center; gap:.4rem;
+    padding:.55rem .7rem; border-radius:8px; border:1px dashed rgba(255,255,255,.22);
+    background:rgba(255,255,255,.03); color:var(--bone); font-size:.78rem; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .cinema-upload-btn:hover{ border-color:var(--ember); color:var(--ember); }
+  .cinema-upload-btn:disabled{ opacity:.55; cursor:default; }
+  .cinema-voice-placeholder{
+    display:flex; align-items:center; gap:.5rem; flex:none;
+    padding:.6rem 1rem; font-size:.76rem; color:var(--ash);
+    border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .cinema-voice-placeholder svg{ width:15px; height:15px; flex:none; }
+
+  /* ================= ROLEPLAY ================= */
+  .roleplay-wrap{
+    position:relative; flex:none; width:100%;
+    padding:1rem 1rem 1.2rem;
+    background:rgba(20,10,30,.28); backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(147,51,234,.16);
+    max-height:52vh; overflow-y:auto;
+  }
+  .roleplay-topbar{ display:flex; align-items:center; gap:.5rem; margin-bottom:.9rem; }
+  .roleplay-topbar-title{
+    flex:1; font-family:'Chakra Petch',sans-serif; font-size:.86rem; color:var(--bone);
+    display:flex; align-items:center; gap:.4rem;
+  }
+  .roleplay-topbar .icon-btn{
+    width:2rem; height:2rem; border-radius:9px; color:var(--ash);
+    background:rgba(255,255,255,.04);
+  }
+  .roleplay-topbar .icon-btn:hover{ background:rgba(147,51,234,.18); color:var(--ember); }
+  .roleplay-topbar .icon-btn.rp-close-btn:hover{ background:rgba(239,68,68,.22); color:#ff6b6b; }
+
+  .rp-hex-grid{
+    display:flex; flex-wrap:wrap; gap:1.4rem 1.1rem; justify-content:flex-start;
+  }
+  .rp-hex-item{ position:relative; width:5.6rem; display:flex; flex-direction:column; align-items:center; gap:.4rem; }
+  .rp-hex{
+    width:5.6rem; height:6.3rem;
+    clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background:rgba(255,255,255,.05); border:none; padding:0; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+    background-size:cover; background-position:center; flex:none;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .rp-hex:hover{ filter:brightness(1.12); transform:translateY(-1px); }
+  .rp-hex.rp-hex-mine{ box-shadow:0 0 0 2px var(--ember), 0 0 14px rgba(168,85,247,.55); }
+  .rp-hex-placeholder{ font-size:1.5rem; font-weight:600; color:var(--bone); }
+  .rp-hex-add{
+    background:rgba(255,255,255,.035); border:1.5px dashed rgba(255,255,255,.22); color:var(--ash);
+  }
+  .rp-hex-add:hover{ border-color:var(--ember); color:var(--ember); }
+  .rp-hex-add svg{ width:1.6rem; height:1.6rem; opacity:.85; }
+  .rp-hex-label{
+    font-size:.66rem; color:var(--bone); text-align:center; max-width:5.6rem;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    padding:.12rem .5rem; border-radius:999px; border:1px solid transparent;
+    font-weight:600;
+  }
+  .rp-hex-claimed-tag{
+    font-size:.6rem; color:var(--ember); text-align:center; max-width:5.6rem;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .rp-hex-edit-btn{
+    position:absolute; top:-.3rem; right:.3rem; width:1.4rem; height:1.4rem; border-radius:50%;
+    background:rgba(7,6,10,.75); color:var(--ash); border:1px solid rgba(255,255,255,.14);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .rp-hex-edit-btn:hover{ color:var(--ember); border-color:var(--ember); }
+  .rp-hex-edit-btn svg{ width:.8rem; height:.8rem; }
+  .rp-empty-hint{ font-size:.76rem; color:var(--ash); margin-top:.3rem; max-width:16rem; }
+
+  .rp-info-popup{
+    display:none; position:absolute; z-index:20; top:calc(100% + 8px); left:50%;
+    transform:translateX(-50%); width:14rem; padding:.8rem .9rem;
+    background:rgba(20,18,24,.96); backdrop-filter:blur(16px);
+    border:1px solid rgba(147,51,234,.22); border-radius:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.6); text-align:left;
+  }
+  .rp-hex-item.rp-info-open .rp-info-popup{ display:block; }
+  .rp-info-popup h5{ font-family:'Chakra Petch',sans-serif; font-size:.86rem; color:var(--bone); margin-bottom:.15rem; }
+  .rp-info-age{ font-size:.68rem; color:var(--ember); margin-bottom:.5rem; }
+  .rp-info-text{ font-size:.76rem; color:#d8d0c6; line-height:1.4; white-space:pre-wrap; margin-bottom:.4rem; }
+  .rp-info-extra{ font-size:.72rem; color:var(--ash); line-height:1.4; white-space:pre-wrap; border-top:1px solid rgba(255,255,255,.08); padding-top:.4rem; margin-bottom:.5rem; }
+  .rp-info-actions{ display:flex; gap:.4rem; margin-top:.3rem; }
+  .rp-info-actions button{
+    flex:1; font-size:.7rem; padding:.4rem .3rem; border-radius:8px; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.04); color:var(--bone);
+  }
+  .rp-info-actions button.rp-claim-btn{ border-color:rgba(74,222,128,.4); color:#4ade80; }
+  .rp-info-actions button.rp-claim-btn:hover{ background:rgba(74,222,128,.12); }
+  .rp-info-actions button.rp-release-btn{ border-color:rgba(255,107,107,.4); color:#ff6b6b; }
+  .rp-info-actions button.rp-release-btn:hover{ background:rgba(255,107,107,.12); }
+
+  .rp-settings-popup{
+    display:none; flex-direction:column;
+    position:absolute; top:calc(100% + 8px); right:0; z-index:25;
+    width:18rem; max-height:22rem;
+    background:rgba(20,18,24,.94); backdrop-filter:blur(16px);
+    border:1px solid rgba(147,51,234,.2); border-radius:16px;
+    box-shadow:0 20px 50px rgba(0,0,0,.6); overflow:hidden;
+  }
+  .rp-settings-popup.open{ display:flex; }
+  .rp-settings-body{ padding:.8rem; overflow-y:auto; }
+  .rp-char-row{
+    display:flex; align-items:center; gap:.6rem; padding:.45rem .3rem;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .rp-char-row:last-child{ border-bottom:none; }
+  .rp-char-row .avatar{ width:2rem; height:2rem; font-size:.72rem; flex:none; }
+  .rp-char-row-name{ flex:1; font-size:.8rem; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rp-char-row-actions{ display:flex; gap:.3rem; flex:none; }
+  .rp-char-row-actions button{
+    width:1.7rem; height:1.7rem; border-radius:7px; border:none; cursor:pointer;
+    background:rgba(255,255,255,.05); color:var(--ash); display:flex; align-items:center; justify-content:center;
+  }
+  .rp-char-row-actions button:hover{ color:var(--ember); background:rgba(147,51,234,.15); }
+  .rp-char-row-actions button.rp-del:hover{ color:#ff6b6b; background:rgba(255,107,107,.15); }
+  .rp-char-row-actions svg{ width:.85rem; height:.85rem; }
+  .rp-add-char-btn{
+    display:flex; align-items:center; justify-content:center; gap:.4rem; width:100%;
+    margin-top:.6rem; padding:.55rem; border-radius:9px; border:1px dashed rgba(255,255,255,.22);
+    background:rgba(255,255,255,.03); color:var(--bone); font-size:.78rem; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .rp-add-char-btn:hover{ border-color:var(--ember); color:var(--ember); }
+  .rp-audio-hint{ font-size:.74rem; color:var(--ash); margin-top:.5rem; line-height:1.4; }
+
+  .rp-my-char-bar{
+    display:flex; align-items:center; gap:.6rem; margin-top:1rem; padding:.5rem .7rem;
+    border-radius:10px; border:1px solid rgba(74,222,128,.3); background:rgba(74,222,128,.08);
+    font-size:.76rem; color:var(--bone);
+  }
+  .rp-my-char-bar .avatar{ width:1.8rem; height:1.8rem; font-size:.68rem; flex:none; }
+  .rp-my-char-bar span.rp-char-tag{ color:#4ade80; }
+  .rp-my-char-bar button[data-act="release"]{
+    margin-left:auto; font-size:.7rem; padding:.3rem .6rem; border-radius:7px; cursor:pointer;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:var(--bone);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .rp-my-char-bar button[data-act="release"]:hover{ border-color:#ff6b6b; color:#ff6b6b; }
+  .rp-mic-btn{
+    width:1.9rem; height:1.9rem; border-radius:50%; flex:none;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:var(--bone);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;
+  }
+  .rp-mic-btn svg{ width:15px; height:15px; }
+  .rp-mic-btn:hover{ border-color:var(--ember); color:var(--ember); }
+
+  /* ---- modal de confirmación al tocar un personaje del Roleplay ---- */
+  .rp-claim-modal-hex{
+    width:5.2rem; height:5.2rem; border-radius:16px; margin:0 auto .8rem;
+    background-size:cover; background-position:center;
+    background-color:rgba(147,51,234,.18); border:1px solid rgba(147,51,234,.3);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .rp-claim-modal-name{ text-align:center; font-family:'Chakra Petch',sans-serif; font-size:1.05rem; margin-bottom:.3rem; }
+  .rp-claim-modal .rp-info-age{ text-align:center; }
+  .rp-claim-modal .rp-info-text, .rp-claim-modal .rp-info-extra{ font-size:.8rem; color:var(--ash); line-height:1.5; margin-top:.5rem; }
+  .rp-claim-modal-actions{ margin-top:1.1rem; }
+
+  .chat-msg-name .rp-char-badge{
+    font-size:.6rem; color:var(--ember); border:1px solid rgba(168,85,247,.4);
+    border-radius:6px; padding:.05rem .35rem; margin-left:.35rem; vertical-align:middle;
+  }
+
+  .community-settings-section h4{
+    font-family:'Chakra Petch',sans-serif; font-size:.85rem; color:var(--bone);
+    margin-bottom:.6rem; padding-bottom:.4rem; border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; font-size:.82rem; color:#d8d0c6; }
+
+  .image-pick-preview{ margin-top:.6rem; }
+  .image-pick-preview img{ width:100%; max-height:9rem; object-fit:cover; border-radius:8px; display:block; }
+
+  .image-setting-row{ margin-bottom:1rem; }
+  .image-setting-row > span{ display:block; font-size:.78rem; color:var(--ash); margin-bottom:.5rem; }
+  .image-setting-preview{ margin-bottom:.5rem; border-radius:8px; overflow:hidden; background:rgba(255,255,255,.03); }
+  .image-setting-preview img{ width:100%; max-height:8rem; object-fit:cover; display:block; }
+  .image-setting-empty{ display:block; padding:1.2rem; text-align:center; font-size:.76rem; color:var(--ash); }
+  .settings-hint{ font-size:.74rem; color:var(--ash); margin-bottom:.7rem; }
+
+  .compose-icon{ width:2rem; height:2rem; flex:none; }
+  .compose-icon svg{ width:17px; height:17px; }
+  .compose-icon-wrap{ position:relative; flex:none; }
+  .icon-btn.recording{ color:#ff4b4b; animation:recordPulse 1.1s ease-in-out infinite; }
+  @keyframes recordPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
+
+  /* ===== Botón "cuy" — impulsa la popularidad de la comunidad ===== */
+  .cuy-btn{
+    position:relative; flex:none; width:2.5rem; height:2.5rem; padding:0;
+    border-radius:50%; border:1.5px solid rgba(200,170,255,.35);
+    background:radial-gradient(circle at 35% 30%, rgba(168,85,247,.35), rgba(10,7,19,.6) 70%);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 0 0 rgba(168,85,247,0); transition:transform .15s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .cuy-btn img{ width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center 18%; display:block; pointer-events:none; }
+  .cuy-btn:hover{ border-color:var(--ember); box-shadow:0 0 10px rgba(168,85,247,.45); }
+  .cuy-btn:active:not(:disabled){ transform:scale(.88); }
+  .cuy-btn.cuy-pulse{ animation:cuyPulse .5s ease; }
+  @keyframes cuyPulse{
+    0%{ box-shadow:0 0 0 rgba(168,85,247,.6); }
+    40%{ box-shadow:0 0 18px rgba(168,85,247,.85); transform:scale(1.12); }
+    100%{ box-shadow:0 0 0 rgba(168,85,247,0); transform:scale(1); }
+  }
+  .cuy-btn:disabled{ cursor:default; opacity:.55; }
+
+  .community-composer-wrap{ position:relative; flex:none; }
+  .cuy-btn-floating{
+    position:absolute; right:.9rem; bottom:100%; margin-bottom:.6rem; z-index:6;
+  }
+  .cuy-btn-badge{
+    position:absolute; top:-.35rem; right:-.35rem; min-width:1.05rem; height:1.05rem; padding:0 .25rem;
+    border-radius:999px; background:var(--ember); color:#fff; font-size:.58rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center; line-height:1; border:1.5px solid var(--void);
+    pointer-events:none;
+  }
+  .cuy-btn-badge.cooldown{ background:rgba(20,14,34,.92); color:var(--ash); border-color:rgba(200,170,255,.35); font-size:.56rem; }
+  .cuy-btn-badge[hidden]{ display:none; }
+
+  .cuy-particle{
+    position:fixed; top:0; left:0; z-index:9999; pointer-events:none;
+    font-size:1.05rem; will-change:transform, opacity;
+    filter:drop-shadow(0 0 6px rgba(190,90,255,.75));
+    animation:cuyParticleFly .95s cubic-bezier(.15,.7,.3,1) forwards;
+  }
+  @keyframes cuyParticleFly{
+    0%{ transform:translate(0,0) scale(1) rotate(0deg); opacity:1; }
+    70%{ opacity:1; }
+    100%{ transform:translate(var(--cuy-tx), var(--cuy-ty)) scale(.35) rotate(var(--cuy-rot)); opacity:0; }
+  }
+
+  .chat-msg-image{ max-width:14rem; border-radius:10px; overflow:hidden; }
+  .chat-msg-image img{ width:100%; display:block; }
+  .chat-msg-audio{ max-width:14rem; height:2.2rem; }
+
+  .poll-card{ display:flex; flex-direction:column; gap:.4rem; max-width:16rem; }
+  .poll-question{ font-size:.88rem; color:var(--bone); font-weight:600; margin-bottom:.2rem; }
+  .poll-option-btn{
+    position:relative; display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+    padding:.5rem .7rem; border-radius:8px; border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.03); color:var(--bone); font-size:.78rem;
+    cursor:pointer; overflow:hidden; text-align:left;
+  }
+  .poll-option-btn.voted{ border-color:var(--ember); }
+  .poll-option-fill{ position:absolute; inset:0; background:rgba(147,51,234,.16); z-index:0; transition:width .3s ease; }
+  .poll-option-label, .poll-option-pct{ position:relative; z-index:1; }
+  .poll-option-pct{ flex:none; color:var(--ash); font-size:.7rem; }
+  .poll-total{ font-size:.68rem; color:var(--ash); margin-top:.1rem; }
+  .chat-actions-popup{
+    display:none; flex-direction:column;
+    position:absolute; bottom:calc(100% + 10px); left:0;
+    width:16rem; max-height:18rem;
+    background:rgba(20,18,24,.9); backdrop-filter:blur(16px);
+    border:1px solid rgba(147,51,234,.18); border-radius:18px;
+    box-shadow:0 20px 50px rgba(0,0,0,.55);
+    z-index:30; overflow:hidden;
+  }
+  .chat-actions-popup.open{ display:flex; }
+  .chat-actions-popup.popup-below{ bottom:auto; top:calc(100% + 10px); left:auto; right:0; }
+  .chat-actions-tabs{ display:flex; border-bottom:1px solid rgba(255,255,255,.06); flex:none; }
+  .chat-actions-tab{
+    flex:1; padding:.6rem; font-size:.72rem; color:var(--ash);
+    background:none; border:none; cursor:pointer; font-family:'IBM Plex Mono',monospace;
+  }
+  .chat-actions-tab.active{ color:var(--ember); border-bottom:2px solid var(--ember); }
+  .chat-actions-panel{ padding:.7rem; overflow-y:auto; max-height:14rem; }
+  .emoji-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:.2rem; }
+  .emoji-grid button{
+    font-size:1.15rem; background:none; border:none; cursor:pointer;
+    padding:.35rem; border-radius:6px; line-height:1;
+  }
+  .emoji-grid button:hover{ background:rgba(147,51,234,.12); }
+  .chat-action-item{
+    display:flex; align-items:center; gap:.6rem; width:100%;
+    padding:.65rem .5rem; background:none; border:none; color:var(--bone);
+    font-size:.85rem; cursor:pointer; border-radius:8px; text-align:left;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .chat-action-item svg{ width:18px; height:18px; flex:none; }
+  .chat-action-item:hover{ background:rgba(147,51,234,.08); }
+
+  .community-voice-bar{
+    display:flex; flex-direction:column; gap:.6rem;
+    margin:.6rem .9rem; padding:.7rem .8rem .8rem;
+    border-radius:14px; border:1px solid rgba(147,51,234,.16);
+    background:linear-gradient(160deg, rgba(122,31,61,.22), rgba(10,9,13,.55));
+    backdrop-filter:blur(8px);
+    transition:none;
+  }
+  /* Cuando va justo debajo de la Sala de Cine, es la MISMA caja (sin
+     espacio, transparente, esquinas superiores rectas): una sola
+     actividad a la vista, no dos. */
+  .cinema-player-wrap + .community-voice-bar{
+    margin:0 auto; max-width:calc(34vh * 16 / 9);
+    border-top:none; border-radius:0 0 14px 14px;
+    background:rgba(7,6,10,.55);
+    padding:.5rem .8rem .6rem;
+  }
+  @media (max-width:640px){
+    .cinema-player-wrap + .community-voice-bar{ max-width:calc(24vh * 16 / 9); padding:.35rem .6rem .45rem; gap:.35rem; }
+  }
+  .cinema-player-wrap.cinema-expanded + .community-voice-bar{ display:none; }
+  /* Modo expandido: el mismo panel, sin navegar a ningún lado, se convierte
+     en una capa que cubre toda la pantalla — igual a la referencia. */
+  .community-voice-bar.expanded{
+    position:fixed; inset:0; z-index:75; margin:0; border-radius:0; border:none;
+    background:linear-gradient(180deg, rgba(18,15,22,.98), rgba(7,6,10,.99));
+    backdrop-filter:blur(14px);
+    padding:.9rem 1rem 1.4rem;
+    justify-content:space-between;
+  }
+  .community-voice-bar.expanded .voice-bar-row{ flex:1; align-items:center; }
+  .community-voice-bar.expanded .voice-participants-row{
+    justify-content:center; align-items:center; gap:1.6rem 1.2rem; padding:1rem 0;
+  }
+  .community-voice-bar.expanded .voice-participant-avatar{ width:4.4rem; height:4.4rem; font-size:1.3rem; }
+  .voice-stage-header{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex:none; }
+  .voice-stage-title{
+    display:flex; align-items:center; gap:.4rem; background:none; border:none; cursor:pointer;
+    font-size:.78rem; letter-spacing:.04em; color:var(--bone); font-weight:600; padding:.2rem 0;
+  }
+  .voice-stage-title svg{ width:15px; height:15px; flex:none; color:var(--ember); }
+  .voice-stage-title svg:last-child{ width:13px; height:13px; color:var(--ash); }
+  .voice-stage-header-actions{ display:flex; align-items:center; gap:.4rem; flex:none; }
+  .voice-stage-header-actions .icon-btn{ width:1.9rem; height:1.9rem; }
+  .voice-stage-header-actions .icon-btn svg{ width:15px; height:15px; }
+  .voice-bar-row{ display:flex; align-items:center; gap:.8rem; }
+  .voice-participants-row{ flex:1; display:flex; align-items:flex-start; gap:1rem; flex-wrap:wrap; min-width:0; padding:.1rem 0; }
+  .voice-bar-empty{ display:flex; align-items:center; gap:.5rem; font-size:.78rem; color:var(--ash); margin:0 auto; }
+  .voice-bar-empty svg{ width:15px; height:15px; flex:none; }
+  .voice-participant{ display:flex; flex-direction:column; align-items:center; gap:.3rem; }
+  .voice-participant-avatar-wrap{ position:relative; }
+  .voice-participant-avatar{ width:2.9rem; height:2.9rem; font-size:.95rem; border:2px solid rgba(255,255,255,.15); transition:border-color .15s ease, box-shadow .15s ease; }
+  .voice-participant[data-role="admin"] .voice-participant-avatar{ border-color:rgba(74,222,128,.55); }
+  .voice-participant[data-role="co_admin"] .voice-participant-avatar{ border-color:rgba(56,189,248,.55); }
+  .voice-participant.speaking .voice-participant-avatar{ border-color:#4ade80; box-shadow:0 0 10px rgba(74,222,128,.65); }
+  .activity-voice-float{
+    position:fixed; right:16px; bottom:88px; z-index:920;
+    width:64px; height:64px; border-radius:16px;
+    background:var(--glass-2); border:1px solid var(--glass-border);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+    display:flex; align-items:center; justify-content:center;
+    cursor:grab; touch-action:none; user-select:none;
+  }
+  .activity-voice-float:active{ cursor:grabbing; }
+  .activity-voice-float-x{
+    position:absolute; top:-8px; left:-8px; width:20px; height:20px; border-radius:50%;
+    background:#e5433a; color:#fff0ee; border:2px solid var(--void); font-size:.9rem; line-height:1;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; z-index:1;
+  }
+  .activity-voice-float-body{ display:flex; flex-direction:column; align-items:center; gap:.15rem; width:100%; height:100%; justify-content:center; }
+  .activity-voice-float-avatar{ width:2.4rem; height:2.4rem; border-radius:50%; }
+  .activity-voice-float-avatar-inner{ width:100%; height:100%; font-size:.85rem; border:2px solid rgba(255,255,255,.15); border-radius:50%; }
+  .activity-voice-float-avatar.speaking .activity-voice-float-avatar-inner{ border-color:#4ade80; box-shadow:0 0 10px rgba(74,222,128,.65); }
+  .activity-voice-float-label{ display:none; }
+  /* Sala de Cine minimizada: la burbuja crece a un rectángulo horizontal
+     y muestra el video en vivo, en vez del cuadradito con avatar que se
+     usa para voz normal o roleplay. */
+  .activity-voice-float.cinema{
+    width:min(46vw, 220px); height:calc(min(46vw, 220px) * 9 / 16);
+    border-radius:12px; padding:0; overflow:hidden;
+  }
+  .activity-voice-float.cinema .activity-voice-float-body{ padding:0; }
+  .activity-voice-float-video{ width:100%; height:100%; }
+  .activity-voice-float-video iframe, .activity-voice-float-video video,
+  .activity-voice-float-video .cinema-player-inner{ width:100%; height:100%; object-fit:cover; pointer-events:none; }
+  .activity-voice-float.cinema .activity-voice-float-x{ z-index:2; }
+
+  .voice-mute-badge{
+    position:absolute; right:-.15rem; bottom:-.15rem; width:1.15rem; height:1.15rem; border-radius:50%;
+    background:#e5433a; color:#fff0ee; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--void); flex:none;
+  }
+  .voice-mute-badge svg{ width:.65rem; height:.65rem; }
+  /* En la imagen de referencia, la fila compacta de participantes solo
+     muestra avatar + insignia de rol (Admin/Co-Admin), sin nombre de
+     usuario debajo (eso ahorra alto y deja más espacio al chat). El
+     nombre solo se vuelve a mostrar en el modo expandido a pantalla
+     completa, donde sí sobra espacio. */
+  .voice-participant-name{ display:none; font-size:.68rem; color:var(--bone); max-width:4.5rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .community-voice-bar.expanded .voice-participant-name{ display:block; }
+  .voice-participant .role-tag{ font-size:.5rem; padding:.1rem .35rem; }
+  .voice-bar-hint{ font-size:.72rem; color:var(--ash); flex:none; }
+  .voice-call-controls{
+    display:flex; align-items:center; justify-content:center; gap:.7rem; flex:none;
+    padding-top:.5rem; margin-top:.1rem; border-top:1px solid rgba(255,255,255,.08);
+  }
+  .voice-call-controls.cinema-mode{ border-top:none; margin-top:0; padding-top:.2rem; gap:.9rem; }
+  .voice-control-btn{
+    width:2.5rem; height:2.5rem; border-radius:50%; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex:none;
+    transition:filter .15s ease, transform .1s ease;
+    box-shadow:0 4px 12px rgba(0,0,0,.35);
+  }
+  .voice-control-btn:hover{ filter:brightness(1.15); }
+  .voice-control-btn:active{ transform:scale(.94); }
+  .voice-control-btn svg{ width:18px; height:18px; }
+  .voice-control-btn.ghost{ background:rgba(255,255,255,.08); color:var(--ash); box-shadow:none; }
+  .voice-control-btn.ghost:hover{ background:rgba(255,255,255,.14); color:var(--bone); }
+  .voice-control-btn.ghost svg{ width:16px; height:16px; }
+  .voice-control-btn.hangup{ background:#e5433a; color:#fff0ee; }
+  .voice-control-btn.hangup svg{ width:19px; height:19px; }
+
+  .activity-picker{
+    display:flex; gap:.5rem; justify-content:center;
+    padding-top:.6rem; margin-top:.5rem; border-top:1px solid rgba(255,255,255,.08);
+  }
+  .activity-pick-btn{
+    flex:1; max-width:9rem; padding:.5rem .8rem; border-radius:10px;
+    border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03);
+    color:var(--ash); font-size:.78rem; font-weight:600; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .activity-pick-btn:hover{ border-color:rgba(147,51,234,.4); color:var(--bone); }
+  .activity-pick-btn.active{ border-color:var(--ember); color:var(--ember); background:rgba(147,51,234,.1); }
+  .voice-control-btn.mic{ background:#1f9e6b; color:#eafff4; }
+  .voice-control-btn.up{ background:#1f9e6b; color:#eafff4; }
+  .voice-control-btn.down{ background:#e5433a; color:#fff0ee; }
+  .voice-control-btn.pill{
+    width:auto; height:2.3rem; border-radius:999px; padding:0 1.1rem;
+    background:rgba(31,158,107,.18); color:#4ade80; gap:.4rem;
+    font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:.8rem;
+    box-shadow:none; border:1px solid rgba(74,222,128,.4); flex:1; max-width:12rem;
+  }
+  .voice-control-btn.pill:hover{ background:rgba(31,158,107,.3); filter:none; }
+  .voice-control-btn.pill span{ font-size:.95rem; line-height:1; }
+  .icon-btn.danger-btn{ color:#ff6b5a; }
+  .icon-btn.danger-btn:hover{ background:rgba(147,51,234,.18); color:#ff8a7a; }
+
+  #communityDetail, .community-header, .community-banner-strip, .community-members-strip,
+  .community-chat, .community-members-list, .community-chat-input-row, .community-join-bar{
+    width:100%; box-sizing:border-box;
+  }
+  .chat-msg-col{ max-width:min(78%, 34rem); }
+
+  @media (min-width:961px){
+    .community-banner-strip{ height:3.4rem; }
+    .community-header-bar{ padding:.45rem 1.8rem; gap:.7rem; margin-top:-1.1rem; }
+    .community-header-avatar{ width:2.4rem; height:2.4rem; font-size:.9rem; }
+    .community-header-name h3{ font-size:1rem; }
+    .community-header-sub{ font-size:.78rem; }
+    .communities-head h2{ font-size:1.7rem; }
+    .community-members-strip{ padding:.6rem 1.8rem; }
+    .community-members-count{ font-size:.9rem; }
+    .community-chat{ padding:1.8rem 2rem; gap:1.2rem; }
+    .chat-msg .avatar{ width:2.7rem; height:2.7rem; font-size:.88rem; }
+    .chat-msg-name{ font-size:.85rem; }
+    .chat-msg-text{ font-size:1.02rem; }
+    .community-chat-input-row{ padding:1.2rem 1.8rem 1.35rem; }
+    .composer-top-row input{ font-size:1rem; padding:.85rem 1.2rem; }
+    .community-member-row{ padding:.9rem 1.8rem; }
+  }
+
+  /* ================= RESPONSIVE FORUM ================= */
+  /* El panel lateral fijo ya no existe: en cualquier tamaño de pantalla
+     la navegación es la misma barra inferior que antes solo aparecía en
+     celular. El "sidebar" sigue existiendo en el DOM pero ahora es
+     siempre un cajón que se abre encima (para ver los Temas/categorías),
+     nunca un panel permanente clavado a la izquierda. */
+  #btnDrawer{ display:none; }
+
+  .sidebar{
+    position:fixed; left:0; top:0; bottom:0; z-index:25;
+    width:16rem; height:100%;
+    background:var(--void-2);
+    transform:translateX(-100%);
+    transition:transform .25s ease;
+    padding-top:5.2rem;
+  }
+  .sidebar.open{ transform:translateX(0); }
+  .sidebar-backdrop.open{ display:block; }
+  .app-content{ padding-bottom:6.5rem; }
+
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-around;
+    background:rgba(7,6,10,.92);
+    backdrop-filter:blur(10px);
+    border-top:1px solid rgba(147,51,234,.14);
+    padding:.5rem 0 calc(.5rem + env(safe-area-inset-bottom));
+  }
+  .bottom-nav button{
+    background:none; border:none; color:var(--ash);
+    display:flex; flex-direction:column; align-items:center; gap:.25rem;
+    font-family:'IBM Plex Mono',monospace; font-size:.62rem;
+    letter-spacing:.03em;
+    cursor:pointer;
+  }
+  .bottom-nav button svg{ width:19px; height:19px; }
+  .bottom-nav button.bn-active{ color:var(--ember); }
+  .bottom-nav-fab{
+    background:var(--ember) !important;
+    color:var(--void) !important;
+    width:2.6rem; height:2.6rem;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin-top:-1.2rem;
+    box-shadow:0 6px 18px rgba(147,51,234,.5);
+  }
+  .bottom-nav-fab svg{ width:20px; height:20px; }
+
+  @media (max-width:960px){
+    .app-topbar > .app-search{ display:none; }
+    .username-label{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .toast{ animation:none; }
+  }
+
+  /* ================= BRAND CRESTS ================= */
+  .brandmark{ display:flex; align-items:center; gap:.55rem; }
+  .brandmark-crest{ width:22px; height:22px; border-radius:4px; display:block; box-shadow:0 0 10px rgba(147,51,234,.4); }
+  .app-brand{ display:flex; align-items:center; gap:.55rem; letter-spacing:.14em; font-size:.82rem; }
+  .app-brand-crest{ width:24px; height:24px; border-radius:5px; box-shadow:0 0 8px rgba(147,51,234,.4); }
+  .auth-crest{
+    width:64px; height:64px; border-radius:20px; display:block; margin:0 auto 1.1rem;
+    box-shadow:0 0 22px rgba(147,51,234,.35), 0 0 0 1px rgba(147,51,234,.3);
+  }
+
+  /* ================================================================
+     MODERNIZACIÓN: de "foro rojo" a app de vidrio (glassmorphism) morada.
+     Todo lo de abajo sobreescribe a propósito las reglas de arriba
+     (por eso va al final): botones redondeados en vez de cuadrados,
+     paneles/modales translúcidos con blur, inputs tipo "pill", y las
+     zonas de foto con un selector de archivo bonito en vez del feo
+     input nativo del navegador. No se tocó ninguna estructura ni el
+     JS: es 100% una capa visual nueva encima de las clases que ya
+     existían. ================================================== */
+
+  :root{
+    --glass-grad: linear-gradient(155deg, rgba(168,85,247,.16), rgba(88,28,135,.10) 55%, rgba(10,7,19,.05));
+  }
+
+  /* -- Botones: pastilla redonda con degradado morado, sin ">" de terminal -- */
+  .terminal-btn{
+    background:linear-gradient(135deg,#a855f7,#7e22ce);
+    border:1px solid rgba(216,180,254,.5);
+    border-radius:999px;
+    color:#fbf7ff;
+    letter-spacing:.03em;
+    text-transform:none;
+    font-weight:600;
+    box-shadow:0 8px 24px rgba(126,34,206,.35), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .terminal-btn::before{ content:none; }
+  .terminal-btn .cursor{ display:none; }
+  .terminal-btn:hover, .terminal-btn:focus-visible{
+    background:linear-gradient(135deg,#c084fc,#9333ea);
+    color:#fff;
+    box-shadow:0 10px 30px rgba(168,85,247,.5), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .terminal-btn:focus-visible{ outline:2px solid #d8b4fe; outline-offset:3px; }
+  .terminal-btn[disabled]{ background:linear-gradient(135deg,#6b21a8,#4c1d95); box-shadow:none; }
+
+  .icon-btn:hover, .icon-btn:focus-visible{ background:rgba(168,85,247,.18); }
+  .app-topbar .icon-btn{ border-radius:50%; }
+
+  /* -- Login / registro: tarjeta de vidrio flotante -- */
+  .auth-card{
+    background:linear-gradient(160deg, rgba(46,24,74,.55), rgba(14,9,26,.65));
+    border:1px solid rgba(216,180,254,.28);
+    border-radius:28px;
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .auth-title{
+    background:linear-gradient(135deg,#f1ecfa,#d8b4fe);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .auth-eyebrow{ color:#d8b4fe; }
+
+  .field input, .field select, .field textarea{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(216,180,254,.22);
+    border-radius:14px;
+    padding:.85rem 1.05rem;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:#c084fc;
+    background:rgba(168,85,247,.08);
+    box-shadow:0 0 0 3px rgba(168,85,247,.18);
+  }
+  .auth-switch a{ border-color:rgba(216,180,254,.5); }
+
+  .oauth-btn{ border-radius:26px !important; }
+
+  /* -- Selector de foto/archivo: bonito, no el input feo del navegador -- */
+  input[type="file"]{
+    background:rgba(255,255,255,.04);
+    border:1px dashed rgba(216,180,254,.35);
+    border-radius:14px;
+    padding:.65rem .8rem;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.78rem;
+    color:var(--ash);
+    cursor:pointer;
+  }
+  input[type="file"]::file-selector-button{
+    background:linear-gradient(135deg,#a855f7,#7e22ce);
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    padding:.5rem 1rem;
+    margin-right:.7rem;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.72rem;
+    letter-spacing:.04em;
+    cursor:pointer;
+    transition:box-shadow .2s ease;
+  }
+  input[type="file"]::file-selector-button:hover{ box-shadow:0 0 14px rgba(168,85,247,.6); }
+
+  /* -- Modales / paneles de creación (círculos, comunidades, chats...): vidrio morado -- */
+  .modal-backdrop{ background:rgba(8,4,16,.72); backdrop-filter:blur(6px); }
+  .modal{
+    background:linear-gradient(165deg, rgba(42,22,68,.55), rgba(14,9,24,.82));
+    border:1px solid rgba(216,180,254,.24);
+    border-radius:24px;
+    backdrop-filter:blur(22px) saturate(150%);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .modal-head h3{
+    background:linear-gradient(135deg,#f1ecfa,#d8b4fe);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  /* -- ZCard: tarjeta de perfil rápida, ahora con banda morada de vidrio -- */
+  .zcard-modal{ border-radius:24px; }
+  .zcard-banner{
+    background:linear-gradient(135deg,#5b21b6,#1c1030 70%);
+    position:relative;
+  }
+  .zcard-banner::after{
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(ellipse at 30% 20%, rgba(216,180,254,.35), transparent 60%);
+  }
+  .zcard-avatar-wrap .avatar-lg{ box-shadow:0 0 0 4px rgba(20,18,24,1), 0 0 18px rgba(168,85,247,.45); }
+  .zcard-content-placeholder{ border-radius:16px; background:rgba(168,85,247,.06); }
+  .zcard-close{ background:rgba(20,10,30,.6); border-color:rgba(216,180,254,.3); }
+
+  /* -- Chat de voz / Sala de cine: barra flotante de vidrio con botones redondos -- */
+  .community-voice-bar{
+    background:linear-gradient(165deg, rgba(42,22,68,.32), rgba(10,7,19,.45)) !important;
+    border:1px solid rgba(216,180,254,.16) !important;
+    border-radius:22px !important;
+    backdrop-filter:blur(14px) saturate(150%);
+    -webkit-backdrop-filter:blur(14px) saturate(150%);
+  }
+  .voice-participant-avatar{ border-radius:50%; }
+  .voice-call-controls .icon-btn, .voice-call-controls button{
+    border-radius:50% !important;
+  }
+  .cinema-corner-controls .icon-btn{ border-radius:50%; background:rgba(20,10,30,.55); }
+  .cinema-player-inner{ border-radius:18px; overflow:hidden; }
+  .cinema-player-wrap.cinema-expanded .cinema-player-inner{ border-radius:0; }
+  .cinema-upload-btn{ border-radius:999px; }
+
+  /* ================= FORUM APP — extra atmosphere ================= */
+  .view-app{
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 0%, rgba(147,51,234,.06), transparent 60%),
+      radial-gradient(ellipse 50% 50% at 100% 100%, rgba(122,31,61,.08), transparent 60%),
+      rgba(7,6,10,.4);
+  }
+  .view-app::after{
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    opacity:.045; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .sidebar-crest{
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding-bottom:1.1rem; margin-bottom:1.1rem;
+    border-bottom:1px solid rgba(147,51,234,.14);
+  }
+  .sidebar-crest img{
+    width:52px; height:52px; border-radius:10px; margin-bottom:.6rem;
+    box-shadow:0 0 24px rgba(147,51,234,.35), 0 0 0 1px rgba(147,51,234,.25);
+  }
+  .sidebar-crest-label{
+    font-family:'Chakra Petch',sans-serif; font-size:.62rem; font-weight:600;
+    letter-spacing:.28em; color:var(--ash);
+  }
+
+  .sigil-divider{
+    display:flex; align-items:center; gap:.6rem;
+    margin:1.1rem 0 .4rem; color:var(--ember-dim);
+    font-size:.7rem;
+  }
+  .sigil-divider::before, .sigil-divider::after{
+    content:''; flex:1; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(147,51,234,.35), transparent);
+  }
+  .sigil-divider span{ font-size:.85rem; opacity:.8; }
+
+  /* thread cards with category accent + glow */
+  .thread-card{
+    position:relative; border-left:3px solid rgba(147,51,234,.35);
+    box-shadow:0 1px 0 rgba(255,255,255,.02) inset;
+  }
+  .thread-card:hover{ box-shadow:0 10px 30px rgba(147,51,234,.12), 0 1px 0 rgba(255,255,255,.02) inset; }
+  .thread-card .avatar{ box-shadow:0 0 0 2px rgba(7,6,10,1), 0 0 10px rgba(147,51,234,.25); }
+
+  .content-header h2{ position:relative; padding-left:.9rem; }
+  .content-header h2::before{
+    content:''; position:absolute; left:0; top:.15em; bottom:.15em; width:3px;
+    background:linear-gradient(180deg, var(--ember), var(--crimson));
+  }
+
+  .tabs{ border:1px solid rgba(147,51,234,.1); }
+  .tab.active{ box-shadow:0 0 14px rgba(147,51,234,.4); }
+
+  .post-card{ position:relative; border-left:2px solid rgba(147,51,234,.22); }
+  .post-card .avatar{ box-shadow:0 0 0 2px rgba(7,6,10,1), 0 0 8px rgba(147,51,234,.2); }
+
+  .thread-detail-head{ position:relative; padding-bottom:1rem; border-bottom:1px solid rgba(147,51,234,.12); }
+
+  .modal{ position:relative; }
+  .modal::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--ember), transparent);
+  }
+
+  .profile-avatar-wrap{ display:flex; justify-content:center; margin-bottom:.2rem; }
+  .avatar-lg{
+    width:4.2rem; height:4.2rem; font-size:1.5rem;
+    box-shadow:0 0 0 3px rgba(7,6,10,1), 0 0 26px rgba(147,51,234,.4);
+  }
+  .profile-avatar-stage{ width:9.2rem; height:9.2rem; }
+  .profile-avatar-stage .avatar-lg{ width:6.77rem; height:6.77rem; font-size:2.4rem; }
+
+  /* scrollbars: ocultas en toda la app (nada de barra visible en celular ni escritorio) */
+  .sidebar, .modal{ scrollbar-width:none; -ms-overflow-style:none; }
+  .sidebar::-webkit-scrollbar, .modal::-webkit-scrollbar{ display:none; width:0; height:0; }
+
+  /* ================= ATTACHMENTS: picker (compose / reply) ================= */
+  .attach-picker{
+    border:1px dashed rgba(147,51,234,.3);
+    background:rgba(147,51,234,.03);
+    padding:.9rem 1rem;
+    margin-bottom:1.2rem;
+    display:flex; flex-wrap:wrap; align-items:center; gap:.7rem;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .attach-picker.drag{ border-color:var(--ember); background:rgba(147,51,234,.08); }
+  .attach-trigger{
+    display:inline-flex; align-items:center; gap:.5rem;
+    background:rgba(255,255,255,.04); border:1px solid rgba(239,233,225,.18);
+    color:var(--bone); font-family:'IBM Plex Mono',monospace; font-size:.76rem;
+    letter-spacing:.04em; padding:.5rem .85rem; cursor:pointer;
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .attach-trigger:hover{ border-color:var(--ember); color:var(--ember); }
+  .attach-trigger svg{ width:15px; height:15px; }
+  .attach-hint{ font-size:.68rem; color:#7a716b; flex:1 1 auto; min-width:9rem; }
+  .attach-chips{ width:100%; display:flex; flex-wrap:wrap; gap:.5rem; }
+  .attach-chip{
+    display:inline-flex; align-items:center; gap:.4rem;
+    background:rgba(255,255,255,.05); border:1px solid rgba(239,233,225,.14);
+    padding:.35rem .5rem .35rem .6rem; font-size:.72rem; color:var(--bone);
+    max-width:100%;
+  }
+  .attach-chip svg{ width:13px; height:13px; flex:none; color:var(--ember); }
+  .attach-chip-name{ max-width:9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .attach-chip-size{ color:#7a716b; }
+  .attach-chip-remove{
+    background:none; border:none; color:#7a716b; cursor:pointer; font-size:.9rem;
+    line-height:1; padding:0 .1rem; transition:color .2s ease;
+  }
+  .attach-chip-remove:hover{ color:var(--ember); }
+
+  /* ================= ATTACHMENTS: rendered gallery ================= */
+  .attach-gallery{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.8rem; }
+  .attach-image{
+    display:block; width:9rem; height:6.5rem; overflow:hidden;
+    border:1px solid rgba(147,51,234,.25); background:rgba(0,0,0,.3);
+  }
+  .attach-image img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .2s ease; }
+  .attach-image:hover img{ transform:scale(1.05); }
+  .attach-file{
+    display:inline-flex; align-items:center; gap:.5rem;
+    border:1px solid rgba(239,233,225,.16); background:rgba(255,255,255,.03);
+    padding:.55rem .8rem; text-decoration:none; color:var(--bone); font-size:.76rem;
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .attach-file:hover{ border-color:var(--ember); color:var(--ember); }
+  .attach-file svg{ width:15px; height:15px; flex:none; }
+  .attach-file-size{ color:#7a716b; }
+
+  @media (max-width:560px){
+    .attach-chip-name{ max-width:6rem; }
+  }
+
+  /* ================= OAUTH BUTTONS ================= */
+  .oauth-divider{
+    display:flex; align-items:center; gap:.8rem;
+    margin:1.4rem 0 1.1rem; color:rgba(255,255,255,.4); font-size:.72rem;
+    letter-spacing:.05em;
+  }
+  .oauth-divider::before, .oauth-divider::after{
+    content:''; flex:1; height:1px;
+    background:rgba(255,255,255,.14);
+  }
+  .oauth-row{ display:flex; flex-direction:column; gap:.7rem; }
+  .oauth-btn{
+    width:100%; display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);
+    color:#f4f1ee; font-family:'Sora',sans-serif; font-weight:600; font-size:.86rem;
+    padding:.85rem .6rem; cursor:pointer;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .oauth-btn:hover, .oauth-btn:focus-visible{ border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.11); outline:none; }
+  .oauth-btn[disabled]{ opacity:.6; cursor:progress; }
+
+  /* ================= AVATAR EDIT ================= */
+  .avatar-edit-wrap{ position:relative; display:inline-flex; margin:0 auto; }
+  .avatar-edit-btn{
+    position:absolute; right:-4px; bottom:-4px;
+    width:1.7rem; height:1.7rem; border-radius:50%;
+    background:var(--ember); color:var(--void); border:2px solid var(--void-2);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.5);
+    transition:transform .15s ease;
+  }
+  .avatar-edit-btn:hover{ transform:scale(1.08); }
+  .avatar-edit-btn svg{ width:13px; height:13px; }
+  .avatar-edit-btn[disabled]{ opacity:.6; cursor:progress; }
+
+  .profile-edit{ text-align:left; margin-bottom:1rem; padding-top:.2rem; border-top:1px solid rgba(239,233,225,.08); }
+  .profile-edit .field{ margin-top:1rem; margin-bottom:.9rem; }
+
+  /* ================= FORUM — atmósfera a juego con el landing ================= */
+
+  /* línea de escaneo animada en la parte superior del topbar.
+     Antes recortábamos con overflow en el propio .app-topbar, pero un
+     navegador que solo declara overflow-x igual sigue recortando el eje
+     vertical (así quedó "arreglada a medias" la vez pasada). Ahora la
+     línea vive en su propia capa recortada, separada del desplegable de
+     notificaciones, que ya no puede tocarla para nada. */
+  .app-topbar{ position:sticky; }
+  .topbar-scanline-clip{
+    position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0;
+  }
+  .topbar-scanline-clip::before{
+    content:''; position:absolute; top:0; left:-30%; width:30%; height:1px;
+    background:linear-gradient(90deg, transparent, var(--ember), transparent);
+    animation:topbarScan 5.5s linear infinite;
+    opacity:.7;
+  }
+  .app-topbar > *:not(.topbar-scanline-clip){ position:relative; z-index:1; }
+  @keyframes topbarScan{
+    0%{ left:-30%; }
+    100%{ left:100%; }
+  }
+
+  /* pulso de estado junto al brand del foro, como el "SISTEMA EN LÍNEA" del landing */
+  .app-brand-status{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--signal);
+    box-shadow:0 0 8px var(--signal);
+    animation:pulse 2.4s ease-in-out infinite;
+    margin-left:.2rem;
+  }
+
+  .app-brand-crest{ transition:box-shadow .3s ease; }
+  .app-brand:hover .app-brand-crest{ box-shadow:0 0 16px rgba(147,51,234,.7); }
+
+  /* crest del sidebar con anillo pulsante, igual de vivo que la escena 3D del landing */
+  .sidebar-crest img{ animation:crestGlow 4s ease-in-out infinite; }
+  @keyframes crestGlow{
+    0%,100%{ box-shadow:0 0 24px rgba(147,51,234,.35), 0 0 0 1px rgba(147,51,234,.25); }
+    50%{ box-shadow:0 0 34px rgba(147,51,234,.55), 0 0 0 1px rgba(147,51,234,.4); }
+  }
+
+  /* eyebrow tipo landing sobre los encabezados de sección */
+  .content-header{ position:relative; }
+  .content-header::before{
+    content:'CANAL SEGURO // RED ACTIVA';
+    position:absolute; top:-1.1rem; left:.9rem;
+    font-size:.6rem; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--ember); opacity:.75;
+  }
+
+  /* tarjetas de hilo: acento de degradado y glow más marcado, como el crest del landing */
+  .thread-card{ position:relative; overflow:hidden; }
+  .thread-card::before{
+    content:''; position:absolute; inset:0 auto 0 0; width:3px;
+    background:linear-gradient(180deg, var(--ember), var(--crimson));
+    opacity:.55; transition:opacity .2s ease;
+  }
+  .thread-card:hover::before{ opacity:1; }
+  .thread-card:hover{ box-shadow:0 14px 34px rgba(147,51,234,.16), 0 1px 0 rgba(255,255,255,.02) inset; }
+
+  /* stats del sidebar con números tipo consola encendida */
+  .sidebar-stats strong{ text-shadow:0 0 10px rgba(147,51,234,.45); }
+
+  /* tabs con separador sutil y glow más presente en el activo */
+  .tab.active{ text-shadow:0 0 8px rgba(7,6,10,.4); }
+
+  /* posts del hilo: mismo acento lateral degradado que las thread-cards */
+  .post-card{ position:relative; overflow:hidden; }
+  .post-card::before{
+    content:''; position:absolute; inset:0 auto 0 0; width:2px;
+    background:linear-gradient(180deg, var(--ember-dim), transparent);
+  }
+
+  /* estado vacío con el mismo tono "terminal" del landing */
+  .empty-state{ position:relative; letter-spacing:.04em; }
+  .empty-state::before{
+    content:'//'; color:var(--ember-dim); margin-right:.4em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .app-topbar::before{ animation:none; display:none; }
+    .app-brand-status{ animation:none; }
+    .sidebar-crest img{ animation:none; }
+  }
+
+  /* ================================================================
+     LOGIN / REGISTRO: fondo del vórtice morado + marca con anillo
+     brillante, integrados al proyecto (ya no es una página aparte). */
+  .view-auth{
+    background-image:url('assets/auth-bg-v2.png');
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    position:relative;
+  }
+  .auth-wrap{ position:relative; z-index:1; }
+
+  .auth-mark{
+    width:64px; height:64px; margin:0 auto .6rem;
+    position:relative; display:flex; align-items:center; justify-content:center;
+  }
+  .auth-ring-glow{
+    position:absolute; inset:-16px; border-radius:50%;
+    background:radial-gradient(circle, rgba(168,85,247,.55) 0%, rgba(168,85,247,0) 70%);
+    filter:blur(8px);
+    animation:authRingPulse 3.6s ease-in-out infinite;
+    z-index:-1;
+  }
+  @keyframes authRingPulse{
+    0%,100%{ opacity:.55; transform:scale(.94); }
+    50%{ opacity:1; transform:scale(1.06); }
+  }
+  .auth-mark .auth-crest{ width:64px; height:64px; margin:0; }
+
+  .auth-brand{
+    text-align:center; font-family:'Chakra Petch',sans-serif; font-weight:700;
+    font-size:.85rem; letter-spacing:.3em; color:var(--bone); opacity:.92;
+    margin:0 0 1.1rem;
+  }
+
+  .auth-forgot-row{ text-align:right; margin:-.6rem 0 1.2rem; }
+  .auth-forgot-row a{
+    font-size:.76rem; color:var(--ash); text-decoration:none;
+    border-bottom:1px solid transparent; transition:color .2s ease, border-color .2s ease;
+  }
+  .auth-forgot-row a:hover{ color:#d8b4fe; border-color:rgba(216,180,254,.5); }
+
+  @media (prefers-reduced-motion: reduce){
+    .auth-ring-glow{ animation:none; }
+  }
+
+  /* ================================================================
+     LOGIN REDESIGN (v2): tarjeta más "premium" para la vista de login,
+     inspirada en el diseño de referencia (Sora, botón circular de
+     volver, título con degradado, botón principal degradado ember→violeta).
+     Todo scoped bajo .authv2 para no tocar la vista de registro.
+  ================================================================= */
+  .auth-card.authv2{
+    position:relative;
+    padding:2.6rem clamp(1.6rem,6vw,2.4rem) 2.2rem;
+    border-radius:28px;
+    background:#0a0a0c;
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:none;
+    box-shadow:0 30px 70px rgba(0,0,0,.6);
+  }
+
+  .authv2-back{
+    position:absolute;
+    top:1.3rem; left:1.3rem;
+    width:2.15rem; height:2.15rem;
+    border-radius:50%;
+    border:1px solid rgba(216,180,254,.32);
+    background:rgba(255,255,255,.05);
+    color:var(--ash);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.15rem; line-height:1;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .authv2-back:hover{ background:rgba(255,255,255,.12); color:#fff; }
+  .authv2-back:focus-visible{ outline:2px solid #d8b4fe; outline-offset:2px; }
+
+  .authv2-mark{
+    width:76px; height:76px;
+    margin:.2rem auto 1rem;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .authv2-ring{
+    position:absolute; inset:-10px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 70%);
+    z-index:-1;
+  }
+  .authv2-crest{
+    width:100%; height:100%; object-fit:contain;
+  }
+
+  .authv2-brand{
+    text-align:center;
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    font-size:.72rem;
+    letter-spacing:.3em;
+    color:rgba(255,255,255,.55);
+    margin:0 0 1.1rem;
+  }
+
+  .authv2-title{
+    text-align:center;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:1.6rem;
+    line-height:1.28;
+    color:#fff;
+    margin:0 0 .5rem;
+  }
+  .authv2-subtitle{
+    text-align:center;
+    font-size:.85rem;
+    color:rgba(255,255,255,.5);
+    margin:0 0 1.9rem;
+  }
+
+  .authv2 .field{ position:relative; }
+  .authv2 .field span{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+  .authv2 .field input{
+    border-radius:26px;
+    padding:1rem 1.3rem;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.14);
+    color:#f4f1ee;
+  }
+  .authv2 .field input:focus{
+    border-color:rgba(255,255,255,.42);
+    background:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .authv2-forgot{ text-align:center; margin:-.4rem 0 1.7rem; }
+  .authv2-forgot a{
+    font-size:.8rem; color:rgba(255,255,255,.5); text-decoration:none;
+    border-bottom:1px solid transparent;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .authv2-forgot a:hover{ color:#fff; border-color:rgba(255,255,255,.4); }
+
+  .authv2-submit{
+    width:100%;
+    display:flex; align-items:center; justify-content:center;
+    padding:1rem 1rem;
+    border:none;
+    border-radius:30px;
+    background:#fff;
+    color:#0a0a0c;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:.95rem;
+    letter-spacing:.02em;
+    cursor:pointer;
+    box-shadow:none;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .authv2-submit:hover{ transform:translateY(-1px); filter:brightness(.95); }
+  .authv2-submit:active{ transform:translateY(0); filter:brightness(.9); }
+  .authv2-submit[disabled]{ opacity:.7; cursor:progress; transform:none; filter:none; }
+  .authv2-submit:focus-visible{ outline:2px solid rgba(255,255,255,.6); outline-offset:3px; }
+
+  @media (max-width:380px){
+    .auth-card.authv2{ padding:2.2rem 1.2rem 1.8rem; border-radius:24px; }
+  }
+
+  /* ================= ONBOARDING (pantallas tras crear la cuenta) ================= */
+  .onboarding-wrap{ max-width:28rem; }
+  .onboarding-card{ text-align:left; }
+
+  .onboarding-progress{
+    display:flex; align-items:center; justify-content:center; gap:.5rem;
+    margin-bottom:1.6rem;
+  }
+  .onboarding-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:rgba(255,255,255,.16);
+    transition:background .2s ease, transform .2s ease;
+  }
+  .onboarding-dot.active{ background:#fff; transform:scale(1.2); }
+  .onboarding-dot.done{ background:rgba(255,255,255,.5); }
+
+  .onboarding-step .authv2-title, .onboarding-step .authv2-subtitle{ text-align:center; }
+
+  .onboarding-photo-pick{
+    display:flex; flex-direction:column; align-items:center; gap:.9rem;
+    margin:0 0 1.6rem;
+  }
+  .onboarding-avatar{ width:5.4rem; height:5.4rem; font-size:1.9rem; margin:0; }
+
+  .onboarding-banner-pick{
+    width:100%; height:8.5rem; border-radius:18px; margin-bottom:1rem;
+    background:rgba(255,255,255,.05); border:1px dashed rgba(255,255,255,.18);
+    background-size:cover; background-position:center;
+  }
+
+  .onboarding-skip{
+    display:block; width:100%; text-align:center; margin-top:.9rem;
+    background:none; border:none; color:rgba(255,255,255,.45);
+    font-size:.82rem; cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+  }
+  .onboarding-skip:hover{ color:#fff; }
+
+  #obFlagsList{ display:flex; flex-direction:column; gap:.6rem; margin-bottom:.8rem; }
+  #obFlagsCount{ text-align:center; margin:.2rem 0 .3rem; }
+  #obFlagsError{ text-align:center; }
+
+  .onboarding-suggested-list{
+    display:flex; flex-direction:column; gap:.7rem;
+    max-height:22rem; overflow-y:auto; margin-bottom:1.6rem; padding-right:.2rem;
+  }
+  .onboarding-suggested-row{
+    display:flex; align-items:center; gap:.7rem;
+    padding:.6rem; border-radius:14px;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+  }
+  .onboarding-suggested-info{ flex:1; min-width:0; }
+  .onboarding-suggested-name{
+    font-family:'Sora',sans-serif; font-weight:600; font-size:.86rem; color:#fff;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .onboarding-suggested-handle{ font-size:.76rem; color:rgba(255,255,255,.45); }
+  .onboarding-follow-btn{
+    flex-shrink:0; padding:.45rem 1rem; border-radius:20px; font-size:.78rem;
+  }
+  .onboarding-follow-btn.following{
+    background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.22); color:rgba(255,255,255,.7);
+  }
+
+  @media (max-width:380px){
+    .onboarding-suggested-list{ max-height:18rem; }
+  }
+
+  /* =========================================================
+     AJUSTES SOLICITADOS: perfil de pantalla completa, @ único,
+     fondo de perfil a todo lo alto, Z-Card visible en ajustes
+     y arreglo de la foto de perfil tapada en la Z-Card.
+  ========================================================= */
+
+  .field-hint{
+    font-size:.72rem; color:var(--ash); margin:-.6rem 0 .9rem; line-height:1.4;
+  }
+
+  /* ---- Perfil: apartado de pantalla completa, no un modal chico ---- */
+  #profileBackdrop{
+    padding:0;
+    background:rgba(5,4,8,.55);
+    backdrop-filter:none;
+    align-items:stretch;
+    justify-content:stretch;
+  }
+  #profileModal{
+    position:relative;
+    isolation:isolate;
+    width:100%;
+    max-width:none;
+    height:100vh;
+    height:100dvh;
+    max-height:none;
+    margin:0;
+    padding:0;
+    border:none;
+    border-radius:0;
+    box-shadow:none;
+    background:#0a0710;
+    backdrop-filter:none; -webkit-backdrop-filter:none;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  #profileModal::before{ display:none; }
+  #profileModal .modal-head{
+    position:sticky; top:0; z-index:3;
+    margin:0; padding:1.1rem 1.4rem;
+    background:rgba(7,6,10,.5);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  #profileModal .profile-body{
+    position:relative; z-index:1;
+    max-width:38rem; margin:0 auto;
+    padding:0 1.4rem 3.5rem;
+  }
+
+  /* la foto de fondo cubre TODO el fondo del perfil, no solo una franja:
+     va fija al viewport (no se va al hacer scroll) y el degradado ya NO
+     llega a negro sólido, para que se siga viendo la foto todo el
+     tiempo, no solo en la primera pantalla. */
+  #profileModal #profileBanner{
+    position:fixed; inset:0; z-index:-1;
+    width:100%; height:100%;
+    margin:0; border-radius:0;
+    background-size:cover; background-position:center;
+    pointer-events:none;
+  }
+  #profileModal #profileBanner::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(7,6,10,.2) 0%, rgba(7,6,10,.38) 45%, rgba(7,6,10,.5) 100%);
+  }
+
+  #profileModal .profile-avatar-wrap{
+    position:relative; z-index:1;
+    width:fit-content; margin:6.5rem auto 0;
+  }
+
+  @media (max-width:640px){
+    #profileModal .profile-avatar-wrap{ margin-top:5.4rem; }
+  }
+
+  /* ---- Configuración: apartado de pantalla completa, totalmente
+     separado del perfil (se abre al tocar "Configuración") ---- */
+  #settingsBackdrop{
+    padding:0;
+    align-items:stretch; justify-content:stretch;
+  }
+  #settingsModal{
+    width:100%; max-width:none;
+    height:100vh; height:100dvh;
+    max-height:none;
+    margin:0; border:none; border-radius:0; box-shadow:none;
+    overflow-y:auto; overflow-x:hidden;
+  }
+  #settingsModal .modal-head{
+    position:sticky; top:0; z-index:3;
+    padding:1.1rem 1.4rem; margin-bottom:0;
+    background:rgba(20,18,24,.92);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  #settingsModal .settings-body{
+    max-width:32rem; margin:0 auto;
+    padding:1.4rem 1.4rem 3.5rem;
+    text-align:left;
+  }
+
+  .settings-photo-row{
+    display:flex; align-items:center; gap:1rem;
+    margin-bottom:1.4rem;
+  }
+  .settings-photo-row .avatar{ flex:none; }
+  .settings-photo-actions{ display:flex; flex-direction:column; gap:.6rem; flex:1; }
+  .settings-photo-actions .terminal-btn{ margin:0; }
+
+  /* ================= INSIGNIA VERIFICADO / ADMIN ================= */
+  .role-badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:1.05em; height:1.05em; margin-left:.3em;
+    font-size:.75em; border-radius:50%; vertical-align:middle;
+  }
+  .role-badge-verified{
+    width:3.7em; height:3.7em; border-radius:0;
+    object-fit:contain; vertical-align:-1.25em;
+  }
+  .role-badge-admin{ background:var(--ember); color:var(--void); }
+
+  /* ================= ÍCONO DE MONEDA (ESTRELLAS / COIN) ================= */
+  .coin-icon{
+    display:inline-block; width:1.1em; height:1.1em; margin-right:.2em;
+    object-fit:contain; vertical-align:-.2em;
+  }
+
+  .terminal-btn.btn-danger{ border-color:#f87171; color:#f87171; }
+  .terminal-btn.btn-danger:hover{ background:rgba(248,113,113,.12); }
+
+  /* ================= COLOR DE NOMBRE ================= */
+  .color-field-row{ display:flex; align-items:center; gap:.7rem; }
+  .color-field-row input[type="color"]{
+    width:2.4rem; height:2.4rem; padding:0; border:none; border-radius:8px;
+    background:none; cursor:pointer;
+  }
+  .color-field-row .terminal-btn{ margin:0; width:auto; padding:.55rem 1rem; font-size:.78rem; }
+
+  /* ================= BANDERAS DEL PERFIL ================= */
+  .flag-edit-row{ display:flex; align-items:center; gap:.6rem; margin-bottom:.6rem; }
+  .flag-edit-row input[type="color"]{
+    width:2.1rem; height:2.1rem; flex:none; padding:0; border:none; border-radius:6px;
+    background:none; cursor:pointer;
+  }
+  .flag-edit-row .flag-text-input{ flex:1; }
+  .flag-edit-row .flag-remove-btn{ flex:none; }
+
+  .profile-flags{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem;
+    margin:.9rem 0 0;
+  }
+  .profile-flag-pennant{
+    display:inline-flex; align-items:center;
+    padding:.32rem 1.3rem .32rem .75rem;
+    font-size:.72rem; font-weight:600; letter-spacing:.02em;
+    color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6);
+    max-width:9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    clip-path:polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  }
+
+  /* ================= PANEL ADMIN ================= */
+  #adminBackdrop{ padding:0; align-items:stretch; justify-content:stretch; }
+  #adminModal{
+    width:100%; max-width:none;
+    height:100vh; height:100dvh;
+    max-height:none;
+    margin:0; border:none; border-radius:0; box-shadow:none;
+    overflow-y:auto; overflow-x:hidden;
+  }
+  #adminModal .modal-head{
+    position:sticky; top:0; z-index:3;
+    padding:1.1rem 1.4rem; margin-bottom:0;
+    background:rgba(20,18,24,.92);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  #adminModal .admin-body{ max-width:32rem; margin:0 auto; padding:1.4rem 1.4rem 3.5rem; text-align:left; }
+
+  .admin-user-head{ display:flex; align-items:center; gap:.8rem; margin:1rem 0; }
+  .admin-banned-tag{ color:#f87171; font-size:.72rem; font-weight:600; }
+  .admin-result-row{ align-items:flex-start; flex-wrap:wrap; }
+  .admin-row-actions{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.45rem; }
+  .terminal-btn.small{ padding:.4rem .65rem; font-size:.68rem; min-width:0; width:auto; margin-top:0; }
+  .admin-thread-row{
+    display:flex; align-items:center; justify-content:space-between; gap:.8rem;
+    padding:.6rem 0; border-bottom:1px solid rgba(239,233,225,.08);
+  }
+  .admin-thread-title{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.86rem; }
+  .admin-chat-msg{ padding:.5rem 0; border-bottom:1px solid rgba(239,233,225,.06); font-size:.86rem; }
+  .admin-chat-msg-time{ color:var(--ash); font-size:.72rem; margin-right:.5rem; }
+  #adminBackBtn{ margin-bottom:1rem; }
+
+  /* ---- Z-Card: la foto de perfil nunca debe quedar tapada por el fondo ---- */
+  .zcard-banner{ position:relative; z-index:0; }
+  .zcard-body{ position:relative; z-index:1; }
+  .zcard-avatar-wrap{ position:relative; z-index:2; }
+
+  /* ---- Vista previa de la Z-Card en Ajustes de perfil ---- */
+  .zcard-preview{
+    max-width:16rem; margin:.9rem auto 0;
+    border-radius:18px; overflow:hidden;
+    border:1px solid rgba(216,180,254,.24);
+    background:rgba(20,18,24,.6);
+  }
+  .zcard-preview-banner{
+    height:4.4rem; width:100%;
+    background:linear-gradient(135deg,#5b21b6,#1c1030 70%);
+    background-size:cover; background-position:center;
+  }
+  .zcard-preview-body{
+    text-align:center; padding:0 1rem 1rem;
+  }
+  .zcard-preview-body .avatar-lg{
+    width:3.2rem; height:3.2rem; font-size:1.1rem;
+    margin:-1.7rem auto 0;
+    box-shadow:0 0 0 3px rgba(20,18,24,1), 0 0 14px rgba(168,85,247,.4);
+    position:relative; z-index:1;
+  }
+  .zcard-preview-name{
+    font-family:'Chakra Petch',sans-serif; font-size:.92rem; font-weight:600; margin-top:.5rem;
+  }
+  .zcard-preview-handle{ color:var(--ash); font-size:.72rem; margin-top:.1rem; }
+
+  /* ---- Pantalla obligatoria para elegir/confirmar el @ ---- */
+  .handle-gate-backdrop{
+    z-index:120;
+    background:rgba(5,4,8,.92);
+    backdrop-filter:blur(8px);
+  }
+
+  /* ================= REGALOS ================= */
+  .admin-currency-form{ display:flex; flex-direction:column; gap:.6rem; }
+
+  .gift-type-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin:.6rem 0;
+  }
+  .gift-type-btn{
+    display:flex; flex-direction:column; align-items:center; gap:.35rem;
+    padding:1rem .5rem; border-radius:.9rem;
+    background:rgba(255,255,255,.04); border:1px solid var(--line);
+    color:var(--bone); font-size:1.4rem; cursor:pointer;
+  }
+  .gift-type-btn span{ font-size:.72rem; font-family:'Chakra Petch',sans-serif; }
+  .gift-type-btn:hover{ border-color:var(--ember); background:rgba(255,255,255,.07); }
+
+  .gift-item-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin:.6rem 0;
+  }
+  .gift-item-card{
+    display:flex; flex-direction:column; align-items:center; gap:.4rem;
+    padding:.6rem; border-radius:.9rem;
+    background:rgba(255,255,255,.04); border:1px solid var(--line);
+    cursor:pointer;
+  }
+  .gift-item-card:hover{ border-color:var(--ember); }
+  .gift-item-thumb{
+    width:100%; aspect-ratio:1/1; border-radius:.7rem;
+    background-size:cover; background-position:center; background-color:rgba(255,255,255,.05);
+  }
+  .gift-item-name{ font-size:.72rem; color:var(--ash); text-align:center; }
+
+  .gift-open-backdrop{ z-index:130; background:rgba(4,3,7,.94); }
+  .gift-open-stage{
+    position:relative; width:100%; max-width:24rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:1rem; padding:2rem 1.2rem; text-align:center;
+  }
+  .gift-open-from{ color:var(--ash); font-size:.9rem; }
+  .gift-open-box{
+    background:none; border:none; padding:0; cursor:pointer; width:14rem; max-width:80vw;
+    transition:transform .12s ease; filter:drop-shadow(0 0 18px rgba(240,171,84,.45));
+  }
+  .gift-open-box-img{ width:100%; display:block; border-radius:.9rem; }
+  .gift-open-hint{ color:var(--ash); font-size:.78rem; }
+  .gift-open-confetti{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .confetti-bit{
+    position:absolute; top:45%; font-size:1.4rem;
+    animation-name:confetti-pop; animation-timing-function:ease-out; animation-fill-mode:forwards;
+  }
+  @keyframes confetti-pop{
+    0%{ transform:translate(0,0) scale(.6); opacity:1; }
+    100%{ transform:translate(calc(var(--dx,0) * 90px), -140px) scale(1.1); opacity:0; }
+  }
+  .gift-open-reveal{ display:flex; flex-direction:column; align-items:center; gap:.7rem; }
+  .gift-open-reveal-icon{ font-size:4rem; }
+  .gift-open-reveal-text{ font-family:'Chakra Petch',sans-serif; font-size:1.15rem; color:var(--bone); }
+
+
+  /* ================= TIENDA ================= */
+  .store-wallet{
+    margin-left:auto; font-family:'Chakra Petch',sans-serif; font-size:.85rem;
+    color:var(--bone); white-space:nowrap;
+  }
+  .store-tabs{ display:flex; gap:.5rem; padding:.6rem 1rem 0; }
+  .store-tab{
+    flex:1; padding:.55rem .4rem; border-radius:.7rem; text-align:center;
+    background:rgba(255,255,255,.04); border:1px solid var(--line);
+    color:var(--ash); font-size:.78rem; font-family:'Chakra Petch',sans-serif;
+  }
+  .store-tab.active{ background:var(--ember-dim); color:var(--bone); border-color:var(--ember); }
+  .store-sort-tabs{ display:flex; gap:.5rem; padding:.7rem 1rem .2rem; flex-wrap:wrap; }
+  .store-tag-pill{
+    padding:.4rem .85rem; border-radius:999px; font-size:.72rem; font-weight:600;
+    color:var(--ash); border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.03);
+    cursor:pointer; transition:all .15s ease; white-space:nowrap;
+  }
+  .store-tag-pill:hover{ border-color:rgba(147,51,234,.3); color:var(--bone); }
+  .store-tag-pill.active{ border-color:var(--ember); color:var(--ember); background:rgba(147,51,234,.1); }
+  .store-admin-row{ display:flex; gap:.5rem; padding:.6rem 1rem 0; }
+  .store-admin-row .terminal-btn{ flex:1; }
+
+  .store-card{ cursor:pointer; }
+  .store-card-owned-tag, .store-card-soldout-tag{
+    position:absolute; top:.35rem; left:.35rem;
+    font-size:.55rem; padding:.15rem .45rem; border-radius:999px;
+    background:rgba(7,6,10,.82); color:var(--ember);
+  }
+  .store-card-soldout-tag{ color:#e5433a; }
+  .store-card-foot{
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:.68rem; color:var(--ash); margin-top:.15rem;
+  }
+  .store-card-price{ color:var(--bone); font-weight:600; }
+  .store-card-free{ color:#4ade80; }
+
+  .frame-detail-shell{ padding:1rem 1.1rem 2rem; display:flex; flex-direction:column; gap:.9rem; }
+  .frame-detail-creator{ display:flex; align-items:center; gap:.6rem; }
+  .frame-detail-creator #btnFrameShare{ margin-left:auto; font-size:1.2rem; }
+  .frame-detail-stage{
+    position:relative; width:100%; aspect-ratio:1/1; border-radius:1rem; overflow:hidden;
+    background:#0a0810; display:flex; align-items:center; justify-content:center;
+  }
+  .frame-detail-bg{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; background-size:cover; background-position:center;
+  }
+  .frame-detail-pedestal{
+    position:absolute; left:50%; bottom:6%; width:55%; aspect-ratio:2/1;
+    transform:translateX(-50%); background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)); z-index:1;
+  }
+  .frame-detail-frame{
+    position:absolute; inset:8%; background-size:contain; background-repeat:no-repeat; background-position:center;
+    z-index:2;
+  }
+  .frame-detail-name{ font-family:'Chakra Petch',sans-serif; text-align:center; }
+  .frame-detail-foot{ display:flex; gap:.6rem; }
+  .frame-detail-foot .terminal-btn{ flex:1; }
+
+  .bubble-detail-stage{ aspect-ratio:16/9; align-items:center; justify-content:center; padding:1rem; }
+  /* La burbuja se dibuja con border-image (recorte en 9 partes) en vez
+     de background-size:100% 100%: así las esquinas/bordes del PNG
+     mantienen su proporción real y solo se estira la parte de en medio,
+     tanto a lo ancho como a lo alto, sin deformarse. display:flex +
+     centrado deja el texto siempre en el medio de la burbuja, se
+     estire lo que se estire (una palabra corta o varias líneas). */
+  .chat-bubble-preview-msg{
+    display:inline-flex; align-items:center; justify-content:center; text-align:center;
+    box-sizing:border-box; max-width:80%; min-width:3rem; min-height:2.6rem;
+    padding:.5rem .9rem; border-radius:0;
+    background:none; background-color:transparent;
+    border-style:solid; border-width:20px 26px;
+    border-image-repeat:stretch; border-image-slice:38% 42% fill;
+    color:var(--bone); font-size:.85rem; line-height:1.35; word-break:break-word;
+  }
+  .bubble-preview-chat{ display:flex; flex-direction:column; gap:.5rem; }
+  .bubble-preview-row{ display:flex; }
+  .bubble-preview-row.me{ justify-content:flex-end; }
+  .bubble-preview-row textarea{
+    width:100%; resize:none; background:rgba(255,255,255,.04); border:1px solid var(--line);
+    border-radius:.7rem; color:var(--bone); padding:.5rem .7rem; font-family:inherit;
+  }
+  .checkbox-field{ flex-direction:row !important; align-items:center; gap:.5rem; }
+  .checkbox-field input{ width:auto; }
+
+  .gift-card-msg{
+    display:block; border:none; padding:0; cursor:pointer; max-width:13rem;
+    border-radius:.8rem; overflow:hidden; background:none;
+  }
+  .gift-card-msg-img{ width:100%; display:block; }
+
+  /* Asistente por pasos para crear marcos/burbujas */
+  .sc-progress{ font-size:.72rem; color:var(--ash); margin-bottom:.5rem; font-family:'Chakra Petch',sans-serif; }
+  .sc-stage{ margin-bottom:.7rem; max-width:14rem; margin-left:auto; margin-right:auto; }
+  .sc-empty-bg{
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ash); font-size:.8rem; background:rgba(255,255,255,.03);
+  }
+  .sc-upload-status{ font-size:.72rem; color:#4ade80; min-height:1em; margin:.2rem 0 .5rem; }
+  .sc-thumb-preview{ width:4rem; height:4rem; border-radius:.6rem; overflow:hidden; margin-top:.3rem; }
+  .sc-thumb-preview img{ width:100%; height:100%; object-fit:cover; }
+  .sc-nav{ display:flex; gap:.6rem; margin-top:.8rem; }
+  .sc-nav .terminal-btn{ flex:1; }
+
+  /* ================= MI MONEDERO / MI TIENDA ================= */
+  .store-wallet{
+    margin-left:auto; font-family:'Chakra Petch',sans-serif; font-size:.85rem;
+    color:var(--bone); white-space:nowrap; background:rgba(255,255,255,.05);
+    border:1px solid var(--line); border-radius:999px; padding:.35rem .8rem; cursor:pointer;
+  }
+  .wallet-shortcut-row{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem;
+    padding:.8rem 1rem 0;
+  }
+  .wallet-shortcut{
+    display:flex; flex-direction:column; align-items:center; gap:.3rem;
+    background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:.8rem;
+    padding:.6rem .3rem; color:var(--ash); font-size:.62rem; text-align:center;
+  }
+  .wallet-shortcut span{ font-size:1.3rem; }
+  .wallet-card{
+    margin:.9rem 1rem 0; padding:1.1rem; border-radius:1rem;
+    background:linear-gradient(135deg, rgba(240,171,84,.25), rgba(240,171,84,.05));
+    border:1px solid rgba(240,171,84,.35);
+  }
+  .wallet-card-store{
+    background:linear-gradient(135deg, rgba(168,85,247,.25), rgba(168,85,247,.05));
+    border-color:rgba(168,85,247,.35); margin-bottom:1.2rem;
+  }
+  .wallet-card-head h4{ margin:0 0 .6rem; font-family:'Chakra Petch',sans-serif; }
+  .wallet-card-hint{ font-size:.72rem; color:var(--ash); margin:-.3rem 0 .6rem; }
+  .wallet-balance-row{ font-size:1.3rem; font-family:'Chakra Petch',sans-serif; margin-bottom:.3rem; display:flex; align-items:center; gap:.4rem; }
+  .wallet-items-strip{ display:flex; gap:.4rem; overflow-x:auto; margin:.6rem 0; }
+  .wallet-item-thumb{ width:2.6rem; height:2.6rem; border-radius:.5rem; background-size:cover; background-position:center; flex:none; }
+  .wallet-recharge-btn{ margin-top:.4rem; }
+
+  .my-store-banner, .my-store-bg{
+    position:relative; margin:.8rem 1rem 0; border-radius:.9rem; aspect-ratio:16/6;
+    background-size:cover; background-position:center; background-color:rgba(255,255,255,.04);
+    display:flex; align-items:flex-end; justify-content:center; padding-bottom:.5rem;
+  }
+  .my-store-bg{ aspect-ratio:16/9; }
+  .my-store-banner .link-btn, .my-store-bg .link-btn{
+    background:rgba(7,6,10,.7); padding:.3rem .8rem; border-radius:999px; font-size:.75rem;
+  }
+
+/* =========================================================
+   PUBLICACIONES INFORMATIVAS (comunicados/anuncios) — tabs del
+   compositor + tarjeta en el feed + vista de detalle con banner.
+   Los comentarios reutilizan .post-card/.reply-box tal cual, así
+   que no necesitan estilos propios.
+========================================================= */
+.compose-type-tabs{ display:flex; gap:.5rem; margin:.9rem 0 .3rem; }
+.compose-type-tab{
+  flex:1 1 0; padding:.6rem .5rem; border-radius:.7rem;
+  border:1px solid rgba(239,233,225,.12); background:rgba(255,255,255,.03);
+  color:#a89f95; font-family:inherit; font-size:.82rem; font-weight:600;
+  cursor:pointer; transition:border-color .15s ease, color .15s ease, background .15s ease;
+}
+.compose-type-tab:hover{ color:var(--bone); }
+.compose-type-tab.active{
+  border-color:rgba(147,51,234,.55); color:var(--bone);
+  background:rgba(147,51,234,.14); box-shadow:0 0 0 1px rgba(147,51,234,.25) inset;
+}
+.compose-type-hint{ font-size:.74rem; color:#8f8579; line-height:1.5; margin:.2rem 0 .9rem; }
+
+/* tarjeta de publicación informativa en el feed: banner grande arriba
+   en vez de la fila de imágenes chica que usan las publicaciones normales */
+.post-card-info .post-card-info-banner{
+  width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:.7rem;
+  margin:.7rem 0; display:block; background:rgba(255,255,255,.04);
+}
+.tag.info-tag{ border-color:#9333ea; color:#c9a6f7; }
+
+/* vista de detalle de una publicación informativa */
+.info-post-banner{
+  width:100%; max-height:22rem; object-fit:cover; border-radius:1rem;
+  margin-bottom:1.1rem; display:block; background:rgba(255,255,255,.04);
+}
+.info-post-body{ font-size:.92rem; color:#d8d0c6; line-height:1.75; }
+.info-post-body h3{
+  font-family:'Chakra Petch',sans-serif; font-size:1.05rem; color:var(--bone);
+  margin:1.3rem 0 .5rem;
+}
+.info-post-body h3:first-child{ margin-top:0; }
+.info-post-body p{ margin:0 0 .8rem; }
+.info-post-body ul{ margin:0 0 .8rem 1.1rem; padding:0; }
+.info-post-body li{ margin-bottom:.35rem; }

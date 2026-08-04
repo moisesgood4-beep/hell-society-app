@@ -1,0 +1,19 @@
+{
+  "name": "Hell Society",
+  "short_name": "Hell Society",
+  "description": "Red operativa hacker / CTF — foros, wargames, ingeniería inversa y más.",
+  "start_url": "/",
+  "id": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07060a",
+  "theme_color": "#07060a",
+  "lang": "es",
+  "icons": [
+    { "src": "assets/logo-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "assets/logo-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "assets/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

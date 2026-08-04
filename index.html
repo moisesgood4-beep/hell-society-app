@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>HELL SOCIETY // Tu comunidad</title>
+<link rel="icon" type="image/png" href="assets/logo-64.png">
+<link rel="apple-touch-icon" href="assets/logo-256.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0713">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hell Society">
+<meta name="description" content="Hell Society: comunidades, círculos, chats y salas de voz en un solo lugar.">
+<meta property="og:title" content="HELL SOCIETY // Tu comunidad">
+<meta property="og:description" content="Comunidades, círculos, chats y salas de voz en un solo lugar.">
+<meta property="og:image" content="assets/logo-512.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Pirata+One&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<div id="scene"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<div class="view view-landing active" id="view-landing">
+  <div class="welcomev2-wrap">
+    <div class="authv2-mark welcomev2-mark">
+      <div class="authv2-ring welcomev2-ring"></div>
+      <img src="assets/logo-v2.png" alt="Hell Society" class="authv2-crest">
+    </div>
+
+    <h1 id="headline" class="welcomev2-brand">
+      HELL <span class="welcomev2-fire">SOCIETY</span>
+      <span class="glitch-layer" aria-hidden="true" hidden>HELL SOCIETY</span>
+      <span class="glitch-layer b" aria-hidden="true" hidden>HELL SOCIETY</span>
+    </h1>
+    <p class="welcomev2-tagline">Encuentra a tu tribu</p>
+
+    <button class="welcomev2-pill welcomev2-pill-fire" type="button" id="linkGoRegister">Registrarse</button>
+    <button class="welcomev2-pill welcomev2-pill-ghost" type="button" id="btnGoLogin">Iniciar sesión</button>
+    <a href="#" class="welcomev2-install" id="btnInstallLanding" hidden>⭳ Instalar la app</a>
+
+    <div class="welcomev2-ticker">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Pantalla de cuenta baneada: se muestra al iniciar sesión con una
+     cuenta suspendida, en vez de dejarla pasar y luego sacarla con un
+     toast genérico. -->
+<div class="view view-banned" id="view-banned">
+  <div class="banned-wrap">
+    <div class="banned-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg>
+    </div>
+    <h1>Tu cuenta ha sido suspendida</h1>
+    <p>Por mal uso de las normas de privacidad y política de HELL SOCIETY.</p>
+    <p class="banned-appeal-hint">Si crees que esto es un error, apela y te enviaremos la respuesta al correo con el que apelaste.</p>
+    <a class="terminal-btn btn-danger banned-appeal-btn" id="btnBannedAppeal" href="mailto:he11society.net@gmail.com?subject=Apelaci%C3%B3n%20de%20baneo" target="_blank" rel="noopener">Apelar</a>
+    <button class="link-btn banned-logout-btn" id="btnBannedLogout" type="button">Salir</button>
+  </div>
+</div>
+
+<!-- ===================== AUTH VIEWS ===================== -->
+<div class="view view-auth" id="view-login">
+  <div class="auth-wrap">
+    <div class="auth-card authv2">
+      <button class="authv2-back" id="loginBack" type="button" aria-label="Volver">&lsaquo;</button>
+      <div class="authv2-mark">
+        <div class="authv2-ring"></div>
+        <img src="assets/logo-v2.png" alt="Hell Society" class="authv2-crest">
+      </div>
+      <p class="authv2-brand">HELL SOCIETY</p>
+      <h2 class="authv2-title">Bienvenido de nuevo</h2>
+      <p class="authv2-subtitle">Ingresa a tu cuenta para continuar</p>
+      <form id="loginForm" novalidate>
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input type="email" name="email" id="loginUser" autocomplete="email" required placeholder="tu@correo.com">
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input type="password" name="password" id="loginPass" autocomplete="current-password" required placeholder="••••••••••">
+        </label>
+        <div class="authv2-forgot">
+          <a href="mailto:hellsociety.net@gmail.com?subject=Recuperar%20contrase%C3%B1a&body=Hola%2C%20quiero%20recuperar%20el%20acceso%20a%20mi%20cuenta.%20Mi%20correo%20registrado%20es%3A%20" id="forgotPasswordLink">¿Olvidaste tu contraseña?</a>
+        </div>
+        <button class="authv2-submit" type="submit" id="loginSubmit">Acceder</button>
+      </form>
+      <div class="oauth-divider"><span>o continúa con</span></div>
+      <div class="oauth-row">
+        <button class="oauth-btn" type="button" data-provider="google">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.97 2.33-2.06 3.05l3.33 2.58c1.94-1.8 3.06-4.44 3.06-7.58 0-.73-.07-1.43-.19-2.1H12z"/><path fill="#34A853" d="M6.6 14.3l-.75.58L3.2 17.1C4.9 20.5 8.2 22.8 12 22.8c2.9 0 5.34-.96 7.12-2.6l-3.33-2.58c-.92.62-2.1 1-3.79 1-2.9 0-5.36-1.96-6.24-4.6z"/><path fill="#4A90E2" d="M3.2 6.9C2.44 8.4 2 10.15 2 12s.44 3.6 1.2 5.1l3.65-2.8c-.22-.66-.35-1.36-.35-2.3s.13-1.64.35-2.3z"/><path fill="#FBBC05" d="M12 5.6c1.58 0 3 .55 4.12 1.6l3.08-3.08C17.33 2.44 14.9 1.4 12 1.4 8.2 1.4 4.9 3.7 3.2 7.1l3.65 2.8c.88-2.64 3.34-4.3 6.24-4.3z"/></svg>
+          Continuar con Google
+        </button>
+        <button class="oauth-btn" type="button" data-provider="github">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.43 7.86 10.96.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.64 1.6.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.08.78 2.17 0 1.57-.01 2.83-.01 3.22 0 .3.2.66.79.55A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Continuar con GitHub
+        </button>
+        <button class="oauth-btn" type="button" data-provider="discord">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="#5865F2"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04c-1.7.29-3.36.8-4.89 1.52a.07.07 0 0 0-.03.03C.87 8.62.17 12.73.51 16.8a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13c.13-.09.25-.19.37-.28a.07.07 0 0 1 .08 0c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08 0c.12.1.24.19.37.28a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.78 1.37 1.23 2a.08.08 0 0 0 .08.03 19.85 19.85 0 0 0 6.01-3.03.08.08 0 0 0 .03-.06c.42-4.7-.7-8.78-2.96-12.4a.06.06 0 0 0-.03-.03ZM8.68 14.37c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.17 1.1 2.15 2.42 0 1.34-.95 2.42-2.15 2.42Zm7.44 0c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.17 1.1 2.15 2.42 0 1.34-.94 2.42-2.15 2.42Z"/></svg>
+          Continuar con Discord
+        </button>
+      </div>
+      <p class="auth-switch">¿No tienes cuenta? <a href="#" id="goRegisterFromLogin">Regístrate</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="view view-auth" id="view-register">
+  <div class="auth-wrap">
+    <div class="auth-card authv2">
+      <button class="authv2-back" id="registerBack" type="button" aria-label="Volver">&lsaquo;</button>
+      <div class="authv2-mark">
+        <div class="authv2-ring"></div>
+        <img src="assets/logo-v2.png" alt="Hell Society" class="authv2-crest">
+      </div>
+      <p class="authv2-brand">HELL SOCIETY</p>
+      <h2 class="authv2-title">Únete a la sociedad</h2>
+      <p class="authv2-subtitle">Crea tu cuenta para empezar</p>
+      <form id="registerForm" novalidate>
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input type="email" name="email" id="regEmail" required placeholder="tu@correo.com" autocomplete="email">
+        </label>
+        <label class="field">
+          <span>Usuario</span>
+          <input type="text" name="name" id="regName" required maxlength="32" placeholder="Tu nombre" autocomplete="name">
+        </label>
+        <label class="field">
+          <span>Tu @ (identificador único)</span>
+          <input type="text" name="username" id="regUser" required maxlength="16" placeholder="tu_arroba" autocomplete="off">
+        </label>
+        <p class="field-hint">De 3 a 16 caracteres: letras, números y guion bajo. Será tu @ en todo el sitio.</p>
+        <label class="field">
+          <span>Contraseña</span>
+          <input type="password" name="password" id="regPass" required placeholder="••••••••••" autocomplete="new-password">
+        </label>
+        <label class="field">
+          <span>Confirmar contraseña</span>
+          <input type="password" name="password2" id="regPass2" required placeholder="••••••••••" autocomplete="new-password">
+        </label>
+        <p class="field-error" id="regError" hidden>Las contraseñas no coinciden.</p>
+        <button class="authv2-submit" type="submit" id="registerSubmit">Crear cuenta</button>
+      </form>
+      <div class="oauth-divider"><span>o continúa con</span></div>
+      <div class="oauth-row">
+        <button class="oauth-btn" type="button" data-provider="google">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.97 2.33-2.06 3.05l3.33 2.58c1.94-1.8 3.06-4.44 3.06-7.58 0-.73-.07-1.43-.19-2.1H12z"/><path fill="#34A853" d="M6.6 14.3l-.75.58L3.2 17.1C4.9 20.5 8.2 22.8 12 22.8c2.9 0 5.34-.96 7.12-2.6l-3.33-2.58c-.92.62-2.1 1-3.79 1-2.9 0-5.36-1.96-6.24-4.6z"/><path fill="#4A90E2" d="M3.2 6.9C2.44 8.4 2 10.15 2 12s.44 3.6 1.2 5.1l3.65-2.8c-.22-.66-.35-1.36-.35-2.3s.13-1.64.35-2.3z"/><path fill="#FBBC05" d="M12 5.6c1.58 0 3 .55 4.12 1.6l3.08-3.08C17.33 2.44 14.9 1.4 12 1.4 8.2 1.4 4.9 3.7 3.2 7.1l3.65 2.8c.88-2.64 3.34-4.3 6.24-4.3z"/></svg>
+          Continuar con Google
+        </button>
+        <button class="oauth-btn" type="button" data-provider="github">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.43 7.86 10.96.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.64 1.6.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.08.78 2.17 0 1.57-.01 2.83-.01 3.22 0 .3.2.66.79.55A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Continuar con GitHub
+        </button>
+        <button class="oauth-btn" type="button" data-provider="discord">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="#5865F2"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04c-1.7.29-3.36.8-4.89 1.52a.07.07 0 0 0-.03.03C.87 8.62.17 12.73.51 16.8a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13c.13-.09.25-.19.37-.28a.07.07 0 0 1 .08 0c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08 0c.12.1.24.19.37.28a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.78 1.37 1.23 2a.08.08 0 0 0 .08.03 19.85 19.85 0 0 0 6.01-3.03.08.08 0 0 0 .03-.06c.42-4.7-.7-8.78-2.96-12.4a.06.06 0 0 0-.03-.03ZM8.68 14.37c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.17 1.1 2.15 2.42 0 1.34-.95 2.42-2.15 2.42Zm7.44 0c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.17 1.1 2.15 2.42 0 1.34-.94 2.42-2.15 2.42Z"/></svg>
+          Continuar con Discord
+        </button>
+      </div>
+      <p class="auth-switch">¿Ya tienes cuenta? <a href="#" id="goLoginFromRegister">Inicia sesión</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ONBOARDING (pantallas tras crear la cuenta) ===================== -->
+<div class="view view-auth" id="view-onboarding">
+  <div class="auth-wrap onboarding-wrap">
+    <div class="auth-card authv2 onboarding-card">
+      <div class="onboarding-progress" id="onboardingProgress">
+        <span class="onboarding-dot" data-step="1"></span>
+        <span class="onboarding-dot" data-step="2"></span>
+        <span class="onboarding-dot" data-step="3"></span>
+        <span class="onboarding-dot" data-step="4"></span>
+        <span class="onboarding-dot" data-step="5"></span>
+      </div>
+
+      <!-- Paso 1: foto de perfil -->
+      <div class="onboarding-step" id="obStep1">
+        <h2 class="authv2-title">Elige tu foto de perfil</h2>
+        <p class="authv2-subtitle">Así te van a reconocer en Hell Society</p>
+        <div class="onboarding-photo-pick">
+          <span class="avatar avatar-lg onboarding-avatar" id="obAvatarPreview">O</span>
+          <button class="terminal-btn full-width" id="obBtnAvatar" type="button">Elegir foto</button>
+          <input type="file" id="obAvatarInput" accept="image/*" hidden>
+        </div>
+        <button class="authv2-submit" type="button" id="obStep1Next">Continuar</button>
+        <button class="onboarding-skip" type="button" id="obStep1Skip">Saltar por ahora</button>
+      </div>
+
+      <!-- Paso 2: foto de fondo -->
+      <div class="onboarding-step" id="obStep2" hidden>
+        <h2 class="authv2-title">Elige tu foto de fondo</h2>
+        <p class="authv2-subtitle">Aparece arriba de tu perfil, detrás de tu foto</p>
+        <div class="onboarding-banner-pick" id="obBannerPreview"></div>
+        <button class="terminal-btn full-width" id="obBtnBanner" type="button">Elegir foto</button>
+        <input type="file" id="obBannerInput" accept="image/*" hidden>
+        <button class="authv2-submit" type="button" id="obStep2Next">Continuar</button>
+        <button class="onboarding-skip" type="button" id="obStep2Skip">Saltar por ahora</button>
+      </div>
+
+      <!-- Paso 3: foto de la Z-Card -->
+      <div class="onboarding-step" id="obStep3" hidden>
+        <h2 class="authv2-title">Foto para tu Z-Card</h2>
+        <p class="authv2-subtitle">Se muestra cuando alguien toca tu nombre o tu foto. Puede ser distinta a tu foto de perfil.</p>
+        <div class="onboarding-photo-pick">
+          <span class="avatar avatar-lg onboarding-avatar" id="obZcardPreview">O</span>
+          <button class="terminal-btn full-width" id="obBtnZcard" type="button">Elegir foto</button>
+          <input type="file" id="obZcardInput" accept="image/*" hidden>
+        </div>
+        <button class="authv2-submit" type="button" id="obStep3Next">Continuar</button>
+        <button class="onboarding-skip" type="button" id="obStep3Skip">Saltar por ahora</button>
+      </div>
+
+      <!-- Paso 4: banderas (mínimo 5) -->
+      <div class="onboarding-step" id="obStep4" hidden>
+        <h2 class="authv2-title">Elige al menos 5 banderas</h2>
+        <p class="authv2-subtitle">Aparecen en tu perfil. Escribe el texto y elige el color de cada una.</p>
+        <div id="obFlagsList"></div>
+        <button class="terminal-btn full-width" id="obBtnAddFlag" type="button">+ Agregar bandera</button>
+        <p class="field-hint" id="obFlagsCount">0 de 5 como mínimo</p>
+        <p class="field-error" id="obFlagsError" hidden>Agrega al menos 5 banderas para continuar.</p>
+        <button class="authv2-submit" type="button" id="obStep4Next">Continuar</button>
+      </div>
+
+      <!-- Paso 5: personas para seguir -->
+      <div class="onboarding-step" id="obStep5" hidden>
+        <h2 class="authv2-title">Gente que te puede interesar</h2>
+        <p class="authv2-subtitle">Síguelas para ver su contenido apenas entres</p>
+        <div id="obSuggestedList" class="onboarding-suggested-list"></div>
+        <button class="authv2-submit" type="button" id="obStep5Next">Entrar a Hell Society</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FORUM APP ===================== -->
+<div class="view view-app" id="view-app">
+  <div class="app-topbar">
+    <div class="topbar-scanline-clip"></div>
+    <button class="icon-btn" id="btnDrawer" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <button class="user-chip" id="btnProfile" type="button">
+      <span class="avatar" id="topAvatar">O</span>
+      <span class="username-label" id="topUsername">usuario</span>
+    </button>
+    <div class="app-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar...">
+    </div>
+    <div class="app-actions">
+      <button class="icon-btn" id="btnGlobalSearch" aria-label="Buscar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnInstallApp" aria-label="Instalar app" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      </button>
+      <button class="icon-btn" id="btnStore" aria-label="Tienda" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.2 4h15.6L21 9.5"/><path d="M3 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0"/><path d="M5 9.8V20h14V9.8"/><path d="M10 20v-5.5h4V20"/></svg>
+      </button>
+      <div class="notif-wrap" id="notifWrap">
+        <button class="icon-btn" id="btnNotif" aria-label="Notificaciones">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3a5 5 0 0 0-5 5v3.2c0 .7-.25 1.37-.7 1.9L5 15h14l-1.3-1.9a3 3 0 0 1-.7-1.9V8a5 5 0 0 0-5-5z"/><path d="M10 18a2 2 0 0 0 4 0"/></svg>
+          <span class="badge" id="notifBadge" hidden></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-crest">
+        <img src="assets/logo-128.png" alt="Hell Society">
+        <span class="sidebar-crest-label">RED&nbsp;OPERATIVA</span>
+      </div>
+      <button class="terminal-btn full-width" id="btnNewThread" type="button">+ Nueva publicación</button>
+      <button class="cat-item community-nav-btn" id="btnOpenCommunities" type="button">
+        <span class="cat-dot" style="background:#7a1f3d">✺</span><span>Comunidades</span>
+      </button>
+      <button class="cat-item community-nav-btn" id="btnOpenMessages" type="button">
+        <span class="cat-dot" style="background:#38bdf8">✉</span><span>Mensajes</span><span class="badge" id="dmBadge" hidden style="position:static;margin-left:auto;width:8px;height:8px;"></span>
+      </button>
+      <div class="sigil-divider" aria-hidden="true"><span>闇</span></div>
+      <nav class="category-list" id="categoryList"></nav>
+      <div class="sidebar-stats" id="sidebarStats"></div>
+    </aside>
+
+    <!-- Menú rápido de perfil: se abre al tocar el chip de arriba
+         (avatar + usuario). Perfil arriba, accesos directos abajo. -->
+    <div class="profile-menu-backdrop" id="profileMenuBackdrop"></div>
+    <aside class="profile-menu" id="profileMenu">
+      <button class="profile-menu-card" id="profileMenuCard" type="button">
+        <span class="avatar avatar-lg" id="profileMenuAvatar">O</span>
+        <span class="profile-menu-card-info">
+          <span class="profile-menu-card-name" id="profileMenuName">usuario</span>
+          <span class="profile-menu-card-handle" id="profileMenuHandle">@usuario</span>
+        </span>
+      </button>
+      <nav class="profile-menu-list">
+        <button class="profile-menu-item" id="btnProfileMenuSettings" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Configuración</span>
+        </button>
+        <button class="profile-menu-item" id="btnProfileMenuWallet" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-5a2 2 0 0 0 0 4h6"/></svg>
+          <span>Monedero</span>
+        </button>
+        <button class="profile-menu-item" id="btnProfileMenuThemes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Temas</span>
+        </button>
+        <button class="profile-menu-item" id="btnProfileMenuAdmin" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6z"/></svg>
+          <span>Panel Admin</span>
+        </button>
+        <button class="profile-menu-item profile-menu-item-danger" id="btnProfileMenuLogout" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Cerrar sesión</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="app-content">
+      <section class="panel active" id="panel-list">
+        <h2 id="listTitle" hidden>Actividad reciente</h2>
+        <div class="home-star-field" id="homeStarField" aria-hidden="true"></div>
+        <div class="meet-widget" id="meetWidget">
+          <div class="planet-glow" aria-hidden="true"></div>
+          <div class="planet-logo-wrap" id="planetLogoWrap">
+            <img class="planet-logo-img" id="planetLogoImg" src="assets/planet-logo-web.png" alt="Hell Society">
+          </div>
+          <div class="meet-orbit" id="meetOrbit"></div>
+        </div>
+        <div class="feed-shortcut-row">
+          <button class="feed-shortcut-pill parties" id="btnMeetVoicePill" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+            Meet Voz
+          </button>
+          <button class="feed-shortcut-pill circles" id="btnMeetTextPill" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Meet Texto
+          </button>
+          <button class="feed-shortcut-pill bottle" id="btnBottleAdrift" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2h6v3.2c0 .5.2 1 .6 1.3 1 .9 1.4 2 1.4 3.5V19a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V10c0-1.5.4-2.6 1.4-3.5.4-.35.6-.8.6-1.3V2z"/><line x1="9" y1="2" x2="15" y2="2"/><path d="M9.5 14c1 .8 2 .8 3 0s2-.8 3 0" /></svg>
+            Botella a la deriva
+          </button>
+        </div>
+        <div class="top-communities-strip" id="topCommunitiesStrip" hidden></div>
+        <div class="tabs feed-sort-tabs" id="tabs">
+          <button class="tab active" data-sort="recent" type="button">Recientes</button>
+          <button class="tab" data-sort="popular" type="button">Populares</button>
+          <button class="tab" data-sort="unanswered" type="button">Sin responder</button>
+        </div>
+        <div class="thread-list" id="threadList"></div>
+        <p class="empty-state" id="emptyState" hidden>No hay publicaciones que coincidan con tu búsqueda.</p>
+      </section>
+
+
+      <section class="panel" id="panel-thread">
+        <button class="back-link" id="btnBackToList" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Volver
+        </button>
+        <div id="threadDetail"></div>
+      </section>
+
+      <section class="panel" id="panel-communities">
+        <div class="communities-head">
+          <button class="icon-btn" id="btnCommunitiesBack" type="button" aria-label="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <h2>Comunidades</h2>
+        </div>
+        <div class="community-tag-pills" id="communityTagPills"></div>
+        <div class="community-grid" id="communityGrid"></div>
+        <p class="empty-state" id="communityEmpty" hidden>Nadie ha creado una comunidad con este filtro todavía. Sé el primero.</p>
+      </section>
+
+      <section class="panel" id="panel-community-detail">
+        <div id="communityDetail"></div>
+      </section>
+
+      <section class="panel" id="panel-store">
+        <div class="communities-head">
+          <button class="icon-btn" id="btnStoreBack" type="button" aria-label="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <h2>Tienda</h2>
+          <button class="store-wallet" id="storeWallet" type="button"><img class="coin-icon" src="assets/currency/coin-estrellas.png" alt="Estrellas"> 0 &nbsp; <img class="coin-icon" src="assets/currency/coin-coin.png" alt="Coin"> 0</button>
+        </div>
+        <div class="store-tabs">
+          <button class="store-tab active" id="storeTabFrames" type="button">Marcos del Perfil</button>
+          <button class="store-tab" id="storeTabBubbles" type="button">Burbujas de Chat</button>
+        </div>
+        <div class="store-sort-tabs" id="storeSortTabs"></div>
+        <div class="store-admin-row" id="storeAdminRow" hidden>
+          <button class="terminal-btn" id="btnStoreNewFrame" type="button">+ Nuevo marco</button>
+          <button class="terminal-btn" id="btnStoreNewBubble" type="button">+ Nueva burbuja</button>
+        </div>
+        <div class="community-grid" id="storeGrid"></div>
+        <p class="empty-state" id="storeEmpty" hidden>Todavía no hay nada acuñado aquí.</p>
+      </section>
+
+      <section class="panel" id="panel-wallet">
+        <div class="communities-head">
+          <button class="icon-btn" id="btnWalletBack" type="button" aria-label="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <h2>Mi Monedero</h2>
+        </div>
+        <div class="wallet-shortcut-row">
+          <button type="button" class="wallet-shortcut" id="btnWalletGiftHistory"><span>🎁</span>Historial de Regalos</button>
+          <button type="button" class="wallet-shortcut" id="btnWalletSendGift"><span>🤲</span>Enviar Regalo</button>
+          <button type="button" class="wallet-shortcut" id="btnWalletGoodies"><span>🖼️</span>Mis Marcos y Burbujas</button>
+          <button type="button" class="wallet-shortcut" id="btnWalletMyStore"><span>🏪</span>Mi Tienda</button>
+        </div>
+
+        <div class="wallet-card wallet-card-default">
+          <div class="wallet-card-head"><h4>Cuenta Predeterminada</h4></div>
+          <div class="wallet-balance-row"><img class="coin-icon" src="assets/currency/coin-estrellas.png" alt="Estrellas"> <span id="walletStars">0</span></div>
+          <div class="wallet-balance-row"><img class="coin-icon" src="assets/currency/coin-coin.png" alt="Coin"> <span id="walletCoin">0</span></div>
+          <div class="wallet-balance-row">🖼️ <span id="walletItemsCount">0</span></div>
+          <div class="wallet-items-strip" id="walletItemsStrip"></div>
+          <button type="button" class="terminal-btn full-width wallet-recharge-btn" id="btnWalletRecharge">Recargar</button>
+        </div>
+
+        <div class="wallet-card wallet-card-store">
+          <div class="wallet-card-head"><h4>Cuenta de Tienda</h4></div>
+          <p class="wallet-card-hint">Lo que has ganado vendiendo tus marcos y burbujas.</p>
+          <div class="wallet-balance-row"><img class="coin-icon" src="assets/currency/coin-estrellas.png" alt="Estrellas"> <span id="walletSellerStars">0</span></div>
+          <div class="wallet-balance-row"><img class="coin-icon" src="assets/currency/coin-coin.png" alt="Coin"> <span id="walletSellerCoin">0</span></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-my-store">
+        <div class="communities-head">
+          <button class="icon-btn" id="btnMyStoreBack" type="button" aria-label="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <h2>Mi Tienda</h2>
+        </div>
+        <div class="my-store-banner" id="myStoreBannerPreview">
+          <input type="file" id="myStoreBannerFile" accept="image/*" hidden>
+          <button type="button" class="link-btn" id="btnPickMyStoreBanner">Cambiar banner</button>
+        </div>
+        <div class="my-store-bg" id="myStoreBgPreview">
+          <input type="file" id="myStoreBgFile" accept="image/*" hidden>
+          <button type="button" class="link-btn" id="btnPickMyStoreBg">Cambiar fondo</button>
+        </div>
+        <div class="community-grid" id="myStoreGrid"></div>
+        <p class="empty-state" id="myStoreEmpty" hidden>Todavía no has publicado marcos ni burbujas.</p>
+      </section>
+
+
+      <section class="panel" id="panel-store-detail">
+        <div id="storeDetail"></div>
+      </section>
+      <section class="panel" id="panel-messages">
+        <div class="content-header">
+          <button class="back-link" id="btnMessagesBack" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Volver
+          </button>
+          <h2>Privado</h2>
+          <button class="icon-btn" id="btnNewGroupHeader" type="button" aria-label="Nuevo grupo privado" style="margin-left:auto;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          </button>
+          <button class="icon-btn" id="btnMessagesSettings" type="button" aria-label="Ajustes de mensajes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+        <div class="app-search app-search-panel" id="chatsSearchBar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+          <input type="text" id="chatsSearchInput" placeholder="Buscar...">
+        </div>
+        <div class="pinned-rows" id="pinnedRows" hidden>
+          <div class="pinned-row" id="pinnedUsersRow"></div>
+          <div class="pinned-row" id="pinnedChatsRow"></div>
+        </div>
+        <div class="chats-tabbar" id="chatsTabbar">
+          <button type="button" class="chats-tab active" data-chats-tab="privado">Privado</button>
+          <button type="button" class="chats-tab" data-chats-tab="salas">Salas <span class="chats-tab-dot" id="salasTabDot" hidden></span></button>
+          <button type="button" class="chats-tab" data-chats-tab="invitaciones">Invitaciones <span class="chats-tab-dot" id="invitacionesTabDot" hidden></span></button>
+          <button type="button" class="chats-tab" data-chats-tab="gestionados">Gestionados</button>
+        </div>
+        <div id="dmChatsTab" class="chats-tab-panel">
+          <div class="thread-list" id="dmConversationList"></div>
+          <p class="empty-state" id="dmEmptyState" hidden>Todavía no tienes conversaciones. Entra al perfil de alguien y toca "Mensaje" para empezar una.</p>
+        </div>
+        <div id="salasChatsTab" class="chats-tab-panel" hidden>
+          <div class="thread-list" id="salasList"></div>
+          <p class="empty-state" id="salasEmptyState" hidden>Todavía no te has unido a ninguna comunidad.</p>
+        </div>
+        <div id="invitacionesChatsTab" class="chats-tab-panel" hidden>
+          <div class="thread-list" id="invitacionesList"></div>
+          <p class="empty-state" id="invitacionesEmptyState" hidden>No tienes invitaciones a comunidades pendientes.</p>
+        </div>
+        <div id="gestionadosChatsTab" class="chats-tab-panel" hidden>
+          <div class="thread-list" id="gestionadosList"></div>
+          <p class="empty-state" id="gestionadosEmptyState" hidden>No administras (ni co-administras) ninguna comunidad todavía.</p>
+        </div>
+        <div class="chat-row-action-backdrop" id="chatRowActionBackdrop">
+          <div class="chat-row-action-menu" id="chatRowActionMenu">
+            <button type="button" class="chat-row-action-item" id="chatRowActionPin"></button>
+            <button type="button" class="chat-row-action-item danger" id="chatRowActionDelete">Eliminar</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-conversation">
+        <div id="conversationDetail"></div>
+
+      </section>
+      <section class="panel" id="panel-group-detail">
+        <div id="groupDetail"></div>
+      </section>
+      <section class="panel" id="panel-notifications">
+        <div class="content-header">
+          <button class="back-link" id="btnNotifBack" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Volver
+          </button>
+          <h2>Notificaciones</h2>
+          <button class="link-btn" id="btnMarkAllRead" type="button">Marcar todas leídas</button>
+        </div>
+        <div class="tabs notif-tabs" id="notifTabs"></div>
+        <div class="notif-list notif-list-panel" id="notifList"></div>
+        <p class="empty-state" id="notifEmpty" hidden>Sin notificaciones todavía.</p>
+      </section>
+      <section class="panel" id="panel-search">
+        <div class="content-header">
+          <button class="back-link" id="btnSearchBack" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Volver
+          </button>
+          <h2>Buscar</h2>
+        </div>
+        <div class="app-search app-search-panel" id="globalSearchBar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+          <input type="text" id="globalSearchInput" placeholder="Buscar usuarios, publicaciones, círculos, comunidades, marcos, burbujas...">
+        </div>
+        <div id="globalSearchResults"></div>
+        <p class="empty-state" id="globalSearchEmptyState" hidden>Sin resultados para eso.</p>
+        <p class="profile-empty-hint" id="globalSearchHint">Escribe algo para buscar en todo el sitio.</p>
+      </section>
+      <section class="panel" id="panel-circles">
+        <div class="content-header">
+          <button class="back-link" id="btnCirclesBack" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Volver
+          </button>
+          <h2>Círculos</h2>
+        </div>
+        <div class="app-search app-search-panel" id="circleSearchBar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+          <input type="text" id="circleSearchInput" placeholder="Buscar círculos...">
+        </div>
+        <div class="circle-category-grid" id="circleCategoryGrid"></div>
+        <div class="tabs circle-sort-tabs" id="circleSortTabs"></div>
+        <div class="circle-row-list" id="circleGrid"></div>
+        <p class="empty-state" id="circleEmptyState" hidden>Todavía no hay círculos con este filtro. ¡Crea el primero!</p>
+      </section>
+      <section class="panel" id="panel-circle-detail">
+        <div id="circleDetail"></div>
+      </section>
+      <section class="panel" id="panel-meet-session">
+        <div id="meetSessionDetail"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button data-action="home" type="button" class="bn-active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg>
+      Inicio
+    </button>
+    <button data-action="categories" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Círculos
+    </button>
+    <button data-action="new" type="button" class="bottom-nav-fab" aria-label="Nueva publicación">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button data-action="messages" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Chats
+    </button>
+    <button data-action="store" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3"/><path d="M3 9l1.5 10.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5L21 9"/><path d="M3 9h18"/><path d="M9 13a3 3 0 0 0 6 0"/></svg>
+      Tienda
+    </button>
+  </nav>
+</div>
+
+<!-- ===================== MODALS / TOASTS ===================== -->
+<div class="modal-backdrop" id="composeBackdrop">
+  <div class="modal" id="composeModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="composeModalTitle">Nueva publicación</h3>
+      <button class="icon-btn" id="composeClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="compose-type-tabs" id="composeTypeTabs">
+      <button type="button" class="compose-type-tab active" data-type="normal">📝 Publicación</button>
+      <button type="button" class="compose-type-tab" data-type="info">📣 Informativa</button>
+    </div>
+    <p class="compose-type-hint" id="composeTypeHintNormal">Comparte algo con la comunidad: una idea, una pregunta, un hallazgo.</p>
+    <p class="compose-type-hint" id="composeTypeHintInfo" hidden>Para comunicados y avisos oficiales: sube una imagen de portada, usa líneas que empiecen con "## " para subtítulos y con "- " para listas. Los comentarios aparecen abajo, igual que en cualquier otra publicación.</p>
+    <form id="composeForm">
+      <label class="field">
+        <span>Categoría</span>
+        <select id="composeCategory"></select>
+      </label>
+      <label class="field">
+        <span id="composeTitleLabel">Título</span>
+        <input type="text" id="composeTitle" required placeholder="Escribe un título claro y directo">
+      </label>
+      <label class="field">
+        <span id="composeBodyLabel">Contenido</span>
+        <textarea id="composeBody" rows="5" required placeholder="Comparte tu write-up, pregunta o hallazgo..."></textarea>
+      </label>
+      <label class="field">
+        <span>Círculo (opcional)</span>
+        <select id="composeCircle"><option value="">Sin círculo</option></select>
+      </label>
+      <div class="attach-picker" id="composeAttachZone">
+        <input type="file" class="attach-input" id="composeAttachInput" accept="image/*,video/*" multiple hidden>
+        <button type="button" class="attach-trigger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05 12.25 20.24a5.5 5.5 0 0 1-7.78-7.78l8.9-8.9a3.5 3.5 0 1 1 4.95 4.95l-8.9 8.9a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78"/></svg>
+          Adjuntar archivos
+        </button>
+        <span class="attach-hint" id="composeAttachHint">Capturas, PDFs, write-ups... máx 5 · 50&nbsp;MB c/u</span>
+        <div class="attach-chips" id="composeAttachChips"></div>
+      </div>
+      <button class="terminal-btn full-width" type="submit" id="composeSubmitBtn">Publicar</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="groupCreateBackdrop">
+  <div class="modal" id="groupCreateModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Nuevo grupo privado</h3>
+      <button class="icon-btn" id="groupCreateClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <form id="groupCreateForm">
+      <label class="field">
+        <span>Nombre del grupo</span>
+        <input type="text" id="groupCreateName" required placeholder="Ej. La Rulobanda">
+      </label>
+      <label class="field">
+        <span>Foto del grupo (opcional)</span>
+        <input type="file" id="groupCreateAvatar" accept="image/*">
+      </label>
+      <label class="field">
+        <span>Banner del grupo (opcional)</span>
+        <input type="file" id="groupCreateBanner" accept="image/*">
+      </label>
+      <p class="field-hint" style="font-size:.76rem;color:var(--ash);margin:-.6rem 0 1rem;">Solo tú (como admin) podrás invitar gente. Nadie más puede entrar por su cuenta.</p>
+      <button class="terminal-btn full-width" type="submit">Crear grupo</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="rpCharacterBackdrop">
+  <div class="modal" id="rpCharacterModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="rpCharacterModalTitle">Nuevo personaje</h3>
+      <button class="icon-btn" id="rpCharacterClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <form id="rpCharacterForm">
+      <input type="hidden" id="rpCharacterId" value="">
+      <label class="field">
+        <span>Foto del personaje</span>
+        <input type="file" id="rpCharacterAvatar" accept="image/*">
+      </label>
+      <label class="field">
+        <span>Nombre</span>
+        <input type="text" id="rpCharacterName" required placeholder="Ej. Afrodita">
+      </label>
+      <label class="field">
+        <span>Edad</span>
+        <input type="text" id="rpCharacterAge" placeholder="Ej. 27, Desconocida, Inmortal...">
+      </label>
+      <label class="field">
+        <span>Información del personaje</span>
+        <textarea id="rpCharacterInfo" rows="3" placeholder="Personalidad, historia, apariencia..."></textarea>
+      </label>
+      <label class="field">
+        <span>Datos extra (opcional)</span>
+        <textarea id="rpCharacterExtra" rows="2" placeholder="Cualquier otro dato que quieras agregar..."></textarea>
+      </label>
+      <button class="terminal-btn full-width" type="submit" id="rpCharacterSubmitBtn">Crear personaje</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="rpClaimBackdrop">
+  <div class="modal rp-claim-modal" id="rpClaimModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Personaje</h3>
+      <button class="icon-btn" id="rpClaimClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div id="rpClaimModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="chatBgBackdrop">
+  <div class="modal" id="chatBgModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Fondo de tus chats</h3>
+      <button class="icon-btn" id="chatBgClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <p style="font-size:.82rem;color:var(--ash);margin-bottom:1rem;">Se aplica a tus conversaciones privadas y a tus grupos.</p>
+    <label class="field">
+      <span>Foto de fondo</span>
+      <input type="file" id="chatBgInput" accept="image/*">
+    </label>
+    <div style="display:flex; gap:.7rem; margin-top:1rem;">
+      <button class="terminal-btn full-width" id="btnChatBgSave" type="button">Guardar</button>
+      <button class="terminal-btn full-width" id="btnChatBgRemove" type="button">Quitar fondo</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="communityInviteBackdrop">
+  <div class="modal" id="communityInviteModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Invitar a la comunidad</h3>
+      <button class="icon-btn" id="btnCommunityInviteClose" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="communityInviteBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="circleCreateBackdrop">
+  <div class="modal" id="circleCreateModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Nuevo círculo</h3>
+      <button class="icon-btn" id="circleCreateClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <form id="circleCreateForm">
+      <label class="field">
+        <span>Nombre del círculo</span>
+        <input type="text" id="circleCreateName" required placeholder="Ej. Reverse Engineers">
+      </label>
+      <label class="field">
+        <span>Categoría</span>
+        <select id="circleCreateCategory"></select>
+      </label>
+      <label class="field">
+        <span>Foto de perfil (aparece en la lista)</span>
+        <input type="file" id="circleCreateIcon" accept="image/*">
+      </label>
+      <label class="field">
+        <span>Foto de fondo (aparece por dentro)</span>
+        <input type="file" id="circleCreateBanner" accept="image/*">
+      </label>
+      <label class="field">
+        <span>Información</span>
+        <textarea id="circleCreateInfo" rows="3" placeholder="¿De qué trata este círculo?"></textarea>
+      </label>
+      <button class="terminal-btn full-width" type="submit">Crear círculo</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="createChooseBackdrop">
+  <div class="modal" id="createChooseModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Crear</h3>
+      <button class="icon-btn" id="createChooseClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:.7rem;">
+      <button class="terminal-btn full-width" id="btnChoosePost" type="button">📝 Publicación</button>
+      <button class="terminal-btn full-width" id="btnChooseCommunity" type="button">✺ Comunidad</button>
+      <button class="terminal-btn full-width" id="btnChooseCircle" type="button">◐ Círculo</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pollCreateBackdrop">
+  <div class="modal" id="pollCreateModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Nueva encuesta</h3>
+      <button class="icon-btn" id="pollCreateClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <form id="pollCreateForm">
+      <label class="field">
+        <span>Pregunta</span>
+        <input type="text" id="pollQuestion" required placeholder="¿Qué quieres preguntar?">
+      </label>
+      <label class="field"><span>Opción 1</span><input type="text" class="poll-option-input" required placeholder="Opción 1"></label>
+      <label class="field"><span>Opción 2</span><input type="text" class="poll-option-input" required placeholder="Opción 2"></label>
+      <label class="field"><span>Opción 3 (opcional)</span><input type="text" class="poll-option-input" placeholder="Opción 3"></label>
+      <label class="field"><span>Opción 4 (opcional)</span><input type="text" class="poll-option-input" placeholder="Opción 4"></label>
+      <button class="terminal-btn full-width" type="submit">Publicar encuesta</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="meetChooseBackdrop">
+  <div class="modal" id="meetChooseModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Meet</h3>
+      <button class="icon-btn" id="meetChooseClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <p style="font-size:.82rem;color:var(--ash);margin-bottom:1rem;">Te va a emparejar al azar con alguien más que también esté buscando Meet. No verán sus nombres.</p>
+    <div style="display:flex; flex-direction:column; gap:.7rem;">
+      <button class="terminal-btn full-width" id="btnMeetVoice" type="button">🎙️ Meet con chat de voz</button>
+      <button class="terminal-btn full-width" id="btnMeetText" type="button">💬 Meet por escrito</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="profileBackdrop">
+  <div class="modal" id="profileModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="profileModalTitle">Perfil</h3>
+      <button class="icon-btn" id="profileClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="profile-body">
+      <div class="profile-banner" id="profileBanner"></div>
+      <div class="avatar-edit-wrap profile-avatar-wrap" id="avatarEditWrap">
+        <div class="profile-avatar-stage" id="profileAvatarStage">
+          <span class="avatar avatar-lg" id="profileAvatar">O</span>
+          <div class="profile-avatar-frame-ring" id="profileAvatarFrameRing" hidden></div>
+        </div>
+        <span class="profile-status-dot" id="profileStatusDot" hidden></span>
+      </div>
+      <div class="profile-communities-strip" id="profileCommunitiesStrip" hidden></div>
+      <div class="profile-badges" id="profileBadges"></div>
+      <div class="profile-name" id="profileName">usuario</div>
+      <div class="profile-handle" id="profileHandle">@usuario</div>
+      <div class="profile-meta" id="profileMeta">Miembro desde hoy</div>
+      <div class="profile-online" id="profileOnline" hidden>Activo/a ahora</div>
+      <div class="profile-stats">
+        <button type="button" class="stat-btn" id="statFollowersBtn"><strong id="statFollowers">0</strong><span>Seguidores</span></button>
+        <button type="button" class="stat-btn" id="statFollowingBtn"><strong id="statFollowing">0</strong><span>Siguiendo</span></button>
+        <button type="button" class="stat-btn" id="statVisitsBtn"><strong id="statVisits">0</strong><span>Visitas</span></button>
+      </div>
+
+      <div class="profile-actions-row">
+        <button class="terminal-btn btn-follow" id="btnFollow" type="button" hidden>Seguir</button>
+        <button class="terminal-btn btn-chat" id="btnMessageUser" type="button" hidden>Chat</button>
+        <button class="terminal-btn" id="btnOpenSettings" type="button" hidden>Configuración</button>
+        <button class="terminal-btn" id="btnOpenAdminPanel" type="button" hidden>Panel admin</button>
+        <button class="terminal-btn" id="btnAdminVerify" type="button" hidden>Verificar cuenta</button>
+        <button class="terminal-btn btn-danger" id="btnAdminBan" type="button" hidden>Banear</button>
+      </div>
+
+      <div class="profile-flags" id="profileFlags"></div>
+
+      <div class="profile-section about-card" id="aboutSection">
+        <h4>Sobre Mí</h4>
+        <div class="about-row">
+          <span class="about-row-bar"></span>
+          <span class="about-row-label">Bio</span>
+          <svg class="about-row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <p class="about-value" id="profileBioText">Aún no hay Biografía</p>
+        <div class="about-row" id="profileLocationRow" hidden>
+          <svg class="about-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span class="about-row-label">Ubicación</span>
+        </div>
+        <p class="about-value" id="profileLocationText"></p>
+      </div>
+
+      <div class="profile-section" id="factionSection">
+        <h4>Círculos</h4>
+        <div id="factionFlagWrap"><span class="profile-empty-hint">No pertenece a ningún círculo.</span></div>
+      </div>
+
+      <div class="profile-section" id="wallSection">
+        <h4>Muro</h4>
+        <div id="wallNotesList"><p class="profile-empty-hint">Todavía no hay notas.</p></div>
+        <div class="wall-write" id="wallWriteRow" hidden>
+          <textarea id="wallNoteInput" rows="2" maxlength="300" placeholder="Escríbele una nota..."></textarea>
+          <button class="terminal-btn" id="btnPostWallNote" type="button">Enviar</button>
+        </div>
+      </div>
+
+      <div class="profile-section" id="profilePostsSection">
+        <h4>Publicaciones</h4>
+        <div id="profilePostsList"><p class="profile-empty-hint">Todavía no hay publicaciones.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel admin: pantalla completa aparte, solo visible/usable por cuentas
+     con role = 'admin'. Sirve para banear cuentas y ver (moderar) sus
+     círculos, chats y publicaciones. Nunca muestra correos ni contraseñas. -->
+<div class="modal-backdrop" id="adminBackdrop">
+  <div class="modal" id="adminModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Panel admin</h3>
+      <button class="icon-btn" id="adminClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="profile-body settings-body admin-body">
+
+      <div id="adminSearchView">
+        <div class="profile-section">
+          <h4>Enviar monedas a TODOS los usuarios</h4>
+          <div class="admin-currency-form">
+            <label class="field">
+              <span><img class="coin-icon" src="assets/currency/coin-estrellas.png" alt="Estrellas"> Estrellas</span>
+              <input type="number" id="adminGlobalGrantStars" min="0" step="1" placeholder="0">
+            </label>
+            <label class="field">
+              <span><img class="coin-icon" src="assets/currency/coin-coin.png" alt="Coin"> Coin</span>
+              <input type="number" id="adminGlobalGrantCoin" min="0" step="1" placeholder="0">
+            </label>
+            <button class="terminal-btn full-width" id="adminGlobalGrantBtn" type="button">Enviar a todos</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Buscar cuenta por @</span>
+          <input type="text" id="adminSearchInput" placeholder="usuario_01">
+        </label>
+        <button class="terminal-btn full-width" id="adminSearchBtn" type="button">Buscar</button>
+        <div id="adminSearchResults"></div>
+      </div>
+
+      <div id="adminDetailView" hidden>
+        <button class="terminal-btn" id="adminBackBtn" type="button">← Volver a la búsqueda</button>
+
+        <div class="admin-user-head" id="adminUserHead"></div>
+        <button class="terminal-btn full-width" id="adminOwnerAdminBtn" type="button" hidden>Hacer admin</button>
+        <button class="terminal-btn full-width" id="adminVerifyBtn" type="button" hidden>Verificar cuenta</button>
+        <button class="terminal-btn full-width btn-danger" id="adminBanBtn" type="button">Banear</button>
+
+        <div class="profile-section">
+          <h4>Enviar monedas</h4>
+          <div class="admin-currency-form">
+            <label class="field">
+              <span><img class="coin-icon" src="assets/currency/coin-estrellas.png" alt="Estrellas"> Estrellas</span>
+              <input type="number" id="adminGrantStars" min="0" step="1" placeholder="0">
+            </label>
+            <label class="field">
+              <span><img class="coin-icon" src="assets/currency/coin-coin.png" alt="Coin"> Coin</span>
+              <input type="number" id="adminGrantCoin" min="0" step="1" placeholder="0">
+            </label>
+            <button class="terminal-btn full-width" id="adminGrantBtn" type="button">Enviar</button>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <h4>Círculo</h4>
+          <div id="adminCircleInfo"><p class="profile-empty-hint">Cargando...</p></div>
+        </div>
+
+        <div class="profile-section">
+          <h4>Chats (solo lectura, con fines de moderación)</h4>
+          <div id="adminChatsList"><p class="profile-empty-hint">Cargando...</p></div>
+          <div id="adminChatMessages" hidden></div>
+        </div>
+
+        <div class="profile-section">
+          <h4>Publicaciones</h4>
+          <div id="adminThreadsList"><p class="profile-empty-hint">Cargando...</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Configuración: apartado totalmente aparte del perfil. Se abre al
+     tocar "Configuración" en el perfil propio. Aquí viven la foto de
+     perfil, la foto de fondo, el @ (identificador único / URL) y el
+     resto de ajustes de la cuenta. -->
+<div class="modal-backdrop" id="settingsBackdrop">
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Configuración</h3>
+      <button class="icon-btn" id="settingsClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="profile-body settings-body">
+
+      <div class="settings-photo-row">
+        <span class="avatar avatar-lg" id="settingsAvatarPreview">O</span>
+        <div class="settings-photo-actions">
+          <button class="terminal-btn full-width" id="btnChangeAvatar" type="button">Cambiar foto de perfil</button>
+          <button class="terminal-btn full-width" id="btnChangeBanner" type="button">Cambiar foto de fondo</button>
+          <button class="terminal-btn full-width" id="btnChangeZcardAvatar" type="button">Cambiar foto de la Z-Card</button>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" hidden>
+        <input type="file" id="bannerInput" accept="image/*" hidden>
+        <input type="file" id="zcardAvatarInput" accept="image/*" hidden>
+      </div>
+
+      <label class="field">
+        <span>Nombre</span>
+        <input type="text" id="nameInput" maxlength="40" placeholder="Tu nombre">
+      </label>
+      <label class="field">
+        <span>Tu @ (identificador único)</span>
+        <input type="text" id="usernameInput" maxlength="16" placeholder="usuario_01">
+      </label>
+      <p class="field-hint" id="usernameHint">De 3 a 16 caracteres: letras, números y guion bajo. Es único en todo el sitio y define la URL de tu perfil.</p>
+      <label class="field">
+        <span>Bio</span>
+        <textarea id="bioInput" rows="2" maxlength="280" placeholder="Aún no hay Biografía"></textarea>
+      </label>
+      <label class="field">
+        <span>Ubicación</span>
+        <input type="text" id="locationInput" placeholder="Ciudad, país">
+      </label>
+      <label class="field">
+        <span>Color de tu nombre</span>
+        <div class="color-field-row">
+          <input type="color" id="nameColorInput" value="#efe9e1">
+          <button class="terminal-btn" id="btnResetNameColor" type="button">Restablecer</button>
+        </div>
+      </label>
+      <button class="terminal-btn full-width" id="btnSaveProfile" type="button">Guardar cambios</button>
+
+      <div class="profile-section" id="flagsManageSection">
+        <h4>Banderas (mín. 5, máx. 8)</h4>
+        <p class="profile-empty-hint">Aparecen en tu perfil, debajo de Seguir/Chat, para que las vean las demás personas. Elige el texto y el color de cada una.</p>
+        <div id="flagsManageList"></div>
+        <button class="terminal-btn full-width" id="btnAddFlag" type="button">+ Agregar bandera</button>
+      </div>
+
+      <div class="profile-section" id="zcardSettingsSection">
+        <h4>Personalización de tu Z-Card</h4>
+        <p class="profile-empty-hint">Así se ve tu tarjeta rápida cuando alguien toca tu nombre o tu foto en el sitio. Puede tener su propia foto, distinta a tu foto de perfil: usa el botón "Cambiar foto de la Z-Card" de arriba. Se actualiza aquí al instante.</p>
+        <div class="zcard-preview" id="zcardPreview">
+          <div class="zcard-preview-banner" id="zcardPreviewBanner"></div>
+          <div class="zcard-preview-body">
+            <span class="avatar avatar-lg" id="zcardPreviewAvatar">O</span>
+            <div class="zcard-preview-name" id="zcardPreviewName">usuario</div>
+            <div class="zcard-preview-handle" id="zcardPreviewHandle">@usuario</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-section" id="achievementManageSection">
+        <h4>Logros obtenidos (equipa hasta 3)</h4>
+        <div id="achievementManageList"><p class="profile-empty-hint">Aún no tienes logros.</p></div>
+      </div>
+
+      <button class="terminal-btn full-width" id="btnLogout" type="button">Cerrar sesión</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="achvGalleryBackdrop">
+  <div class="modal" id="achvGalleryModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="achvGalleryTitle">Logros</h3>
+      <button class="icon-btn" id="achvGalleryClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <p class="achv-gallery-hint" id="achvGalleryHint">Toca los espacios en blanco de un perfil para ver esta lista.</p>
+    <div class="achv-gallery-grid" id="achvGalleryGrid"><p class="profile-empty-hint">Cargando...</p></div>
+  </div>
+</div>
+
+<!-- Lista de seguidores / seguidos / visitas: se abre al tocar cualquiera
+     de los tres contadores del perfil. Cada persona de la lista lleva su
+     [data-uid], así que tocarla abre su ZCard/perfil igual que en el
+     resto del sitio (ver el listener global en app-03-profile.js). -->
+<div class="modal-backdrop" id="socialListBackdrop">
+  <div class="modal" id="socialListModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="socialListTitle">Seguidores</h3>
+      <button class="icon-btn" id="socialListClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div id="socialListBody"><p class="profile-empty-hint">Cargando...</p></div>
+  </div>
+</div>
+
+<!-- ZCard: tarjeta rápida de perfil. Se abre al tocar el nombre o la
+     foto de un usuario en cualquier parte del sitio (publicaciones,
+     feed, chats, comunidades, círculos...). Tocar la tarjeta lleva
+     al perfil completo. -->
+<div class="modal-backdrop zcard-backdrop" id="zcardBackdrop">
+  <div class="modal zcard-modal" id="zcardModal" role="dialog" aria-modal="true">
+    <button class="zcard-close" id="zcardClose" type="button" aria-label="Cerrar">✕</button>
+    <div class="zcard-kebab" id="zcardKebabWrap"></div>
+    <div class="zcard-banner" id="zcardBanner"></div>
+    <div class="zcard-body">
+      <div class="zcard-avatar-wrap">
+        <span class="avatar avatar-lg" id="zcardAvatar">O</span>
+      </div>
+      <div class="zcard-badges" id="zcardBadges" hidden></div>
+      <div class="zcard-name" id="zcardName">usuario</div>
+      <div class="zcard-handle" id="zcardHandle">@usuario</div>
+      <div class="zcard-meta" id="zcardMeta">Usuario desde hoy</div>
+      <div class="zcard-stats">
+        <div><strong id="zcardFollowers">0</strong><span>Seguidores</span></div>
+        <div><strong id="zcardFollowing">0</strong><span>Siguiendo</span></div>
+      </div>
+      <div class="zcard-content-placeholder" id="zcardContentPlaceholder">Aún no hay contenido</div>
+      <button class="terminal-btn full-width zcard-view-btn" type="button" tabindex="-1">Ver perfil completo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reportar: se abre desde el ⋮ de mensajes, publicaciones, perfiles,
+     marcos y burbujas (ver app-20-report.js). Pide 2 capturas de
+     pantalla + un motivo, y no deja enviar sin aceptar que un reporte
+     falso puede tener sanciones. -->
+<div class="modal-backdrop" id="reportBackdrop">
+  <div class="modal" id="reportModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="reportModalTitle">Reportar</h3>
+      <button class="icon-btn" id="reportClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="report-body">
+      <label class="report-field-label">Capturas de pantalla (obligatorias, 2)</label>
+      <div class="report-shots-row">
+        <label class="report-shot-picker">
+          <input type="file" id="reportShot1" accept="image/*" hidden>
+          <span class="report-shot-btn">📷 Captura 1</span>
+          <span class="report-shot-name" id="reportShot1Name">Sin archivo</span>
+        </label>
+        <label class="report-shot-picker">
+          <input type="file" id="reportShot2" accept="image/*" hidden>
+          <span class="report-shot-btn">📷 Captura 2</span>
+          <span class="report-shot-name" id="reportShot2Name">Sin archivo</span>
+        </label>
+      </div>
+      <label class="report-field-label" for="reportReason">Motivo del reporte</label>
+      <textarea id="reportReason" class="report-reason" rows="4" placeholder="Explica qué pasó y por qué estás reportando esto..."></textarea>
+      <label class="report-accept-row">
+        <input type="checkbox" id="reportAccept">
+        <span>Entiendo que si mi reporte no es verídico o no tengo pruebas suficientes, puedo recibir sanciones por denunciar a una persona sin motivo real.</span>
+      </label>
+      <button class="terminal-btn full-width" id="reportSubmitBtn" type="button" disabled>Enviar reporte</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="fileBackdrop">
+  <div class="modal" id="fileModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="fileModalTitle">Archivo</h3>
+      <button class="icon-btn" id="fileClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="file-body" id="fileBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="createCommunityBackdrop">
+  <div class="modal" id="createCommunityModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Crear comunidad</h3>
+      <button class="icon-btn" id="createCommunityClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <form id="createCommunityForm">
+      <label class="field">
+        <span>Nombre</span>
+        <input type="text" id="communityName" maxlength="60" minlength="3" required placeholder="Ej. Fantasía y RP">
+      </label>
+      <label class="field">
+        <span>Categoría — ¿a qué se parece más tu comunidad?</span>
+        <div class="tag-picker" id="communityTagPicker"></div>
+        <input type="hidden" id="communityTag" required>
+      </label>
+      <label class="field">
+        <span>Descripción (opcional)</span>
+        <textarea id="communityDesc" maxlength="300" rows="3" placeholder="¿De qué se trata esta comunidad?"></textarea>
+      </label>
+      <label class="field">
+        <span>Círculo al que pertenece (opcional)</span>
+        <select id="communityCircle"><option value="">Ninguno</option></select>
+      </label>
+      <label class="field">
+        <span>Foto de banner (opcional) — se ve en la tarjeta antes de entrar</span>
+        <input type="file" id="communityBannerFile" accept="image/*" hidden>
+        <button class="terminal-btn" type="button" id="btnPickCommunityBanner">Elegir foto de banner</button>
+        <div class="image-pick-preview" id="communityBannerPreview"></div>
+      </label>
+      <label class="field">
+        <span>Foto de fondo (opcional) — se ve dentro de la comunidad</span>
+        <input type="file" id="communityBackgroundFile" accept="image/*" hidden>
+        <button class="terminal-btn" type="button" id="btnPickCommunityBackground">Elegir foto de fondo</button>
+        <div class="image-pick-preview" id="communityBackgroundPreview"></div>
+      </label>
+      <button class="terminal-btn full-width" type="submit" id="createCommunitySubmit">Crear comunidad</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="communitySettingsBackdrop">
+  <div class="modal" id="communitySettingsModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="communitySettingsTitle">Configurar comunidad</h3>
+      <button class="icon-btn" id="communitySettingsClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div id="communitySettingsBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Enviar regalo: estrellas/coin/marco/burbuja a otro usuario, desde
+     comunidades, grupos privados o chat 1 a 1. -->
+<div class="modal-backdrop" id="giftSendBackdrop">
+  <div class="modal" id="giftSendModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Enviar regalo</h3>
+      <button class="icon-btn" id="giftSendClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="profile-body" id="giftSendBody"></div>
+  </div>
+</div>
+
+<!-- Abrir regalo: pantalla completa, se toca varias veces hasta que
+     "explota" en confeti/celebración y revela qué te mandaron. -->
+<div class="modal-backdrop gift-open-backdrop" id="giftOpenBackdrop">
+  <div class="gift-open-stage" id="giftOpenStage">
+    <div class="gift-open-confetti" id="giftOpenConfetti"></div>
+    <p class="gift-open-from" id="giftOpenFrom"></p>
+    <button type="button" class="gift-open-box" id="giftOpenBox" aria-label="Toca para abrir">
+      <img src="assets/gifts/gift-banner.jpg" alt="Regalo" class="gift-open-box-img">
+    </button>
+    <p class="gift-open-hint" id="giftOpenHint">Tócalo varias veces para abrirlo</p>
+    <div class="gift-open-reveal" id="giftOpenReveal" hidden>
+      <div class="gift-open-reveal-icon" id="giftOpenRevealIcon"></div>
+      <p class="gift-open-reveal-text" id="giftOpenRevealText"></p>
+      <button type="button" class="terminal-btn" id="giftOpenDoneBtn">¡Genial!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ver la foto de perfil en grande (estilo Instagram): si la cuenta
+     tiene un marco equipado, se ve alrededor de la foto, y abajo hay
+     un botón para ir directo a ese marco en la tienda. -->
+<div class="modal-backdrop avatar-view-backdrop" id="avatarViewBackdrop">
+  <button class="icon-btn avatar-view-close" id="avatarViewClose" aria-label="Cerrar" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+  </button>
+  <div class="avatar-view-stage">
+    <div class="avatar-view-frame-ring" id="avatarViewFrameRing" hidden></div>
+    <span class="avatar avatar-view-photo" id="avatarViewPhoto"></span>
+  </div>
+  <div class="avatar-view-name" id="avatarViewName"></div>
+  <button type="button" class="terminal-btn avatar-view-find-frame" id="avatarViewFindFrame" hidden>🔍 Buscar marco</button>
+</div>
+
+<!-- Crear nuevo marco/burbuja para la tienda (staff). -->
+<div class="modal-backdrop" id="storeCreateBackdrop">
+  <div class="modal" id="storeCreateModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="storeCreateTitle">Nuevo marco</h3>
+      <button class="icon-btn" id="storeCreateClose" aria-label="Cerrar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="profile-body" id="storeCreateBody"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script src="assets/js/scene.js"></script>
+
+<script src="assets/js/api-client.js"></script>
+<script src="assets/js/app-01-core.js"></script>
+<script src="assets/js/app-02-forum.js"></script>
+<script src="assets/js/app-03-profile.js"></script>
+<script src="assets/js/app-04-auth-login.js"></script>
+<script src="assets/js/app-05-notifications.js"></script>
+<script src="assets/js/app-06-communities.js"></script>
+<script src="assets/js/app-07-dm.js"></script>
+<script src="assets/js/app-08-groups.js"></script>
+<script src="assets/js/app-09-community-activity.js"></script>
+<script src="assets/js/app-10-voice.js"></script>
+<script src="assets/js/app-11-voice-activities.js"></script>
+<script src="assets/js/app-12-circles.js"></script>
+<script src="assets/js/app-13-meet.js"></script>
+<script src="assets/js/app-14-register.js"></script>
+<script src="assets/js/app-15-pwa-init.js"></script>
+<script src="assets/js/app-16-admin.js"></script>
+<script src="assets/js/app-17-roleplay.js"></script>
+<script src="assets/js/app-18-gifts.js"></script>
+<script src="assets/js/app-19-shop.js"></script>
+<script src="assets/js/app-20-report.js"></script>
+<script src="assets/js/app-21-onboarding.js"></script>
+
+</body>
+</html>
