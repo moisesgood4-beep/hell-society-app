@@ -5,7 +5,6 @@ const logger = require('./logger');
 
 /**
  * PROBLEMA QUE RESUELVE ESTE ARCHIVO
- * ------------------------------------------------------------
  * bruteForce.js originalmente usaba un `Map` en memoria. Eso protege
  * bien en un VPS con un solo proceso de larga duración, pero en Netlify
  * Functions cada invocación puede caer en un contenedor distinto: un

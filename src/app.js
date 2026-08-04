@@ -64,6 +64,25 @@ function buildApp() {
 
   app.setErrorHandler(errorHandler);
 
+  // Ninguna respuesta de /api/* debe cachearse (session, saldo, mensajes
+  // privados, etc.) — evita que un proxy/CDN intermedio o el propio
+  // navegador guarde datos sensibles y se los sirva después a quien no
+  // corresponde.
+  app.addHook('onSend', async (request, _reply, payload) => {
+    if (request.url.startsWith('/api/')) {
+      _reply.header('Cache-Control', 'no-store');
+    }
+    return payload;
+  });
+
+  // Lista negra de IP: corta antes que cualquier otra lógica (incluso
+  // antes del rate-limit) si la IP está en IP_BLOCKLIST.
+  app.addHook('onRequest', async (request, reply) => {
+    if (env.IP_BLOCKLIST.includes(request.ip)) {
+      return reply.code(403).send({ error: 'Acceso denegado' });
+    }
+  });
+
   app.register(registerRoutes);
 
   return app;

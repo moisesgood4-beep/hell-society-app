@@ -40,7 +40,7 @@ async function requireAuth(request, reply) {
   }
 
   try {
-    const verifyOptions = {};
+    const verifyOptions = { audience: 'authenticated' };
     if (env.SUPABASE_JWT_ISSUER) verifyOptions.issuer = env.SUPABASE_JWT_ISSUER;
 
     const { payload } = await jwtVerify(token, JWKS, verifyOptions);

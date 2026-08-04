@@ -18,15 +18,22 @@ function sanitizeString(value, { maxLength = 4000 } = {}) {
   return stripped.slice(0, maxLength);
 }
 
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 /**
  * Sanitiza recursivamente todos los strings de un objeto plano
  * (body ya parseado como JSON). Úsalo en un preHandler antes de pasar
  * el body a los servicios.
+ *
+ * También descarta las claves __proto__/constructor/prototype: un
+ * `out[key] = ...` con esas claves puede reasignar el prototipo del
+ * objeto resultante (prototype pollution) si no se filtran antes.
  */
 function sanitizeObject(obj, opts) {
   if (obj == null || typeof obj !== 'object') return obj;
-  const out = Array.isArray(obj) ? [] : {};
+  const out = Array.isArray(obj) ? [] : Object.create(null);
   for (const [key, value] of Object.entries(obj)) {
+    if (DANGEROUS_KEYS.has(key)) continue;
     if (typeof value === 'string') {
       out[key] = sanitizeString(value, opts);
     } else if (typeof value === 'object' && value !== null) {
@@ -35,7 +42,7 @@ function sanitizeObject(obj, opts) {
       out[key] = value;
     }
   }
-  return out;
+  return Array.isArray(obj) ? out : Object.assign({}, out);
 }
 
 module.exports = { sanitizeString, sanitizeObject };

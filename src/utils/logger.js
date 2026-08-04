@@ -16,6 +16,8 @@ const logger = pino({
       'body.password',
       'body.access_token',
       'body.refresh_token',
+      'body.accessToken',
+      'body.refreshToken',
       '*.SUPABASE_SECRET_KEY',
       '*.SUPABASE_PUBLISHABLE_KEY',
       '*.SUPABASE_URL',

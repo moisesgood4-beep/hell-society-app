@@ -319,9 +319,7 @@
     });
   }
 
-  // ---------------------------------------------------------
   // Recibir y abrir un regalo.
-  // ---------------------------------------------------------
   var giftPollTimer = null;
   var giftOpenQueue = [];
   var giftOpenTaps = 0;

@@ -312,7 +312,6 @@
     // lista de mensajes en vez de forzar una apertura a medias.
   });
 
-
   /* ---------- render sidebar ---------- */
   function renderSidebar(){
     var list = $('categoryList');

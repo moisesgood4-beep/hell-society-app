@@ -1,11 +1,11 @@
 'use strict';
 
 const env = require('../config/env');
+const { getAdminClient } = require('../config/supabase');
+const { isGlobalAdmin, isCommunityStaff } = require('./authz');
 
 /**
- * ============================================================
  * POR QUÉ CAMBIÓ ESTE ARCHIVO
- * ============================================================
  * La versión anterior reimplementaba a mano cada combinación de
  * select/insert (sin filtros, sin order, sin range configurable), lo
  * cual obligaba a escribir una función nueva por cada patrón de query
@@ -137,6 +137,44 @@ function assertAllowedResource(resource, operation) {
   return cfg;
 }
 
+const ADMIN_ONLY_RPCS = new Set(['admin_grant_currency', 'admin_grant_currency_all']);
+
+// Columnas que solo un admin (global o, para tablas de membresía, de
+// esa comunidad puntual) puede escribir. Bloquear esto aquí es defensa
+// en profundidad: la autorización real debe vivir en RLS (políticas
+// WITH CHECK), pero como este backend es el único punto de paso ahora
+// que el navegador no habla con Supabase, tiene sentido no confiar
+// ciegamente en que esas políticas ya existen o están bien escritas.
+const PROTECTED_COLUMNS = {
+  profiles: { columns: ['role', 'verified', 'banned'], scope: 'global' },
+  community_members: { columns: ['role'], scope: 'community' },
+};
+
+async function assertColumnAuthorized(accessToken, userId, resource, payload) {
+  const rule = PROTECTED_COLUMNS[resource];
+  if (!rule) return;
+  const touched = rule.columns.filter((c) => Object.prototype.hasOwnProperty.call(payload || {}, c));
+  if (touched.length === 0) return;
+
+  let allowed = false;
+  if (rule.scope === 'global') {
+    allowed = await isGlobalAdmin(accessToken, userId);
+  } else if (rule.scope === 'community') {
+    // payload puede no traer community_id en un PATCH filtrado por id de
+    // fila; en ese caso, denegamos por defecto (más estricto que
+    // adivinar). Las pantallas de admin de comunidad ya mandan
+    // community_id en el body cuando corresponde.
+    const communityId = payload && payload.community_id;
+    allowed = communityId ? await isCommunityStaff(accessToken, userId, communityId) : false;
+  }
+
+  if (!allowed) {
+    const err = new Error('No autorizado para modificar ese campo');
+    err.statusCode = 403;
+    throw err;
+  }
+}
+
 function assertAllowedRpc(fnName) {
   if (!RPC_ALLOWLIST.has(fnName)) {
     const err = new Error('Función no permitida');
@@ -229,18 +267,62 @@ async function selectResource(accessToken, resource, rawQuery) {
 }
 
 /** INSERT: POST /rest/v1/<tabla> (soporta upsert vía header Prefer) */
-async function insertResource(accessToken, resource, payload, { upsert = false, select } = {}) {
+async function insertResource(accessToken, userId, resource, payload, { upsert = false, select } = {}) {
   const cfg = assertAllowedResource(resource, 'insert');
+  await assertColumnAuthorized(accessToken, userId, resource, payload);
+  const safePayload = await guardMembershipInsert(accessToken, userId, resource, payload);
   const prefer = upsert
     ? 'return=representation,resolution=merge-duplicates'
     : 'return=representation';
   const query = select ? { select } : {};
-  return forwardToPostgrest({ accessToken, table: cfg.table, method: 'POST', query, body: payload, prefer });
+  return forwardToPostgrest({ accessToken, table: cfg.table, method: 'POST', query, body: safePayload, prefer });
+}
+
+/**
+ * circle_members y private_group_members permiten que cualquier miembro
+ * se auto-inserte con el `role` que quiera en el body (así funciona hoy
+ * el flujo normal de "crear círculo -> soy admin"). Sin este chequeo,
+ * cualquiera podría auto-declararse 'admin' de un círculo/grupo ya
+ * existente. Solo se permite un role distinto de 'member' cuando la fila
+ * es el primer miembro de ese circle_id/group_id (o sea, se está
+ * creando la entidad recién).
+ */
+const MEMBERSHIP_TABLES = {
+  circle_members: 'circle_id',
+  private_group_members: 'group_id',
+};
+
+async function guardMembershipInsert(accessToken, userId, resource, payload) {
+  const parentIdField = MEMBERSHIP_TABLES[resource];
+  if (!parentIdField) return payload;
+  const rows = Array.isArray(payload) ? payload : [payload];
+  const table = RESOURCE_ALLOWLIST[resource].table;
+
+  return Promise.all(
+    rows.map(async (row) => {
+      if (!row || row.role === undefined || row.role === 'member') return row;
+      const parentId = row[parentIdField];
+      if (!parentId) return { ...row, role: 'member' };
+      // Chequeo interno con el cliente admin (bypassa RLS a propósito):
+      // necesitamos saber si YA existe algún miembro para este
+      // circle_id/group_id sin importar si RLS le ocultaría esas filas
+      // al usuario actual (que todavía no es miembro). El resultado
+      // nunca se expone al cliente, solo decide un true/false.
+      const admin = getAdminClient();
+      const { count, error } = await admin
+        .from(table)
+        .select('id', { count: 'exact', head: true })
+        .eq(parentIdField, parentId);
+      const isFirstMember = !error && count === 0;
+      return isFirstMember ? row : { ...row, role: 'member' };
+    })
+  ).then((out) => (Array.isArray(payload) ? out : out[0]));
 }
 
 /** UPDATE: PATCH /rest/v1/<tabla>?<filtros> */
-async function updateResource(accessToken, resource, rawQuery, payload) {
+async function updateResource(accessToken, userId, resource, rawQuery, payload) {
   const cfg = assertAllowedResource(resource, 'update');
+  await assertColumnAuthorized(accessToken, userId, resource, payload);
   const query = sanitizeIncomingQuery(rawQuery);
   return forwardToPostgrest({
     accessToken,
@@ -266,8 +348,13 @@ async function deleteResource(accessToken, resource, rawQuery) {
 }
 
 /** RPC: POST /rest/v1/rpc/<fnName> */
-async function callRpc(accessToken, fnName, args = {}) {
+async function callRpc(accessToken, userId, fnName, args = {}) {
   assertAllowedRpc(fnName);
+  if (ADMIN_ONLY_RPCS.has(fnName) && !(await isGlobalAdmin(accessToken, userId))) {
+    const err = new Error('No autorizado');
+    err.statusCode = 403;
+    throw err;
+  }
   return forwardToPostgrest({
     accessToken,
     table: `rpc/${fnName}`,

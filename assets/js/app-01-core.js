@@ -1,6 +1,5 @@
 'use strict';
 
-
   /* =========================================================
      SUPABASE — el navegador YA NO habla directo con Supabase.
      window.supabase lo provee assets/js/api-client.js: una

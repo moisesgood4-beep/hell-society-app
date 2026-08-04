@@ -137,10 +137,8 @@
     '</div>';
   }
 
-  // ---------------------------------------------------------
   // Detalle de un marco: fondo (imagen/video) + marco + pedestal,
   // encabezado del creador, compartir, comprar/equipar.
-  // ---------------------------------------------------------
   function openStoreDetail(itemId){
     var item = STORE_ITEMS.filter(function(i){ return i.id === itemId; })[0];
     if(!item) return;
@@ -330,12 +328,10 @@
     });
   }
 
-  // ---------------------------------------------------------
   // Crear nuevo marco/burbuja + acuñamiento inicial. Es un
   // asistente por pasos: cada paso pide UN archivo (se sube a
   // Storage al toque, nada de pegar URLs) y muestra cómo va
   // quedando el marco armado (fondo + pedestal + marco encima).
-  // ---------------------------------------------------------
   $('btnStoreNewFrame').addEventListener('click', function(){ openStoreCreate('frame'); });
   $('btnStoreNewBubble').addEventListener('click', function(){ openStoreCreate('bubble'); });
   $('storeCreateClose').addEventListener('click', function(){ $('storeCreateBackdrop').classList.remove('open'); });
@@ -533,12 +529,9 @@
     });
   }
 
-
-  // =========================================================
   // MI MONEDERO: saldo de Estrellas/Coin, lo que has ganado
   // vendiendo tus marcos/burbujas, tus propios ítems, historial
   // de regalos y acceso a "Mi Tienda" (tu vitrina personalizable).
-  // =========================================================
   function openWalletPanel(){
     activatePanel('panel-wallet');
     loadWalletScreen();
@@ -644,11 +637,9 @@
     openGiftSend('wallet', null, null, null);
   });
 
-  // ---------------------------------------------------------
   // MI TIENDA: banner + fondo personalizables, y la lista de
   // lo que has publicado (que a la vez ya se ve en la tienda
   // general, porque es el mismo catálogo).
-  // ---------------------------------------------------------
   $('btnWalletMyStore').addEventListener('click', function(){
     activatePanel('panel-my-store');
     loadMyStore();

@@ -7,6 +7,7 @@ const { checkBruteForce, registerFailedAttempt, registerSuccess } = require('../
 const { requireAuth } = require('../middleware/auth');
 const { requireCsrf } = require('../middleware/csrf');
 const { generateState } = require('../utils/pkce');
+const env = require('../config/env');
 
 const loginSchema = z.object({
   email: z.string().email().max(320),
@@ -33,9 +34,11 @@ function setSessionCookies(reply, session) {
     );
 }
 
-function getFrontendOrigin(request) {
-  // Mismo origen (frontend servido desde este mismo proyecto de Vercel).
-  return `${request.protocol}://${request.hostname}`;
+// URL fija (env.PUBLIC_APP_URL), NUNCA derivada del header Host de la
+// petición: un Host falsificado no debe poder decidir a dónde
+// redirigimos al navegador (open redirect / host header injection).
+function getFrontendOrigin() {
+  return env.PUBLIC_APP_URL;
 }
 
 async function authRoutes(fastify) {
@@ -72,6 +75,27 @@ async function authRoutes(fastify) {
       .clearCookie('sb-access-token', { path: '/' })
       .clearCookie('sb-refresh-token', { path: '/' });
     return reply.send({ ok: true });
+  });
+
+  // Renueva la sesion usando el refresh token (httpOnly, nunca lo ve el
+  // JS del navegador). Supabase emite un refresh token NUEVO en cada
+  // llamada y el anterior deja de servir, asi que la cookie se
+  // reemplaza siempre completa (rotacion).
+  fastify.post('/api/refresh', { preHandler: [requireCsrf, checkBruteForce] }, async (request, reply) => {
+    const refreshToken = request.cookies?.['sb-refresh-token'];
+    if (!refreshToken) return reply.code(401).send({ error: 'No hay sesion que renovar' });
+
+    const result = await authService.refresh(refreshToken);
+    if (!result.ok) {
+      await registerFailedAttempt(request);
+      reply
+        .clearCookie('sb-access-token', { path: '/' })
+        .clearCookie('sb-refresh-token', { path: '/' });
+      return reply.code(401).send({ error: 'Sesion expirada, inicia sesion de nuevo' });
+    }
+    await registerSuccess(request);
+    setSessionCookies(reply, result.session);
+    return reply.send({ ok: true, user: result.user });
   });
 
   // Registro con email/contrasena (reemplaza supabase.auth.signUp en el navegador).

@@ -4,9 +4,7 @@ const env = require('../config/env');
 const { getUserClient } = require('../config/supabase');
 
 /**
- * ============================================================
  * POR QUÉ SIGNED UPLOAD URLS Y NO "SUBIR EL ARCHIVO AL BACKEND"
- * ============================================================
  * Las funciones serverless de Vercel tienen un límite duro de tamaño de
  * body (~4.5MB) que no se puede subir por configuración. Los avatares
  * del sitio ya permiten hasta 5MB (ver MAX_AVATAR_SIZE en
@@ -48,9 +46,21 @@ function sanitizePath(path) {
 }
 
 /** Pide a Supabase un token de subida de un solo uso para bucket+path. */
-async function createSignedUploadUrl(accessToken, bucket, path) {
+async function createSignedUploadUrl(accessToken, userId, bucket, path) {
   assertAllowedBucket(bucket);
-  const safePath = sanitizePath(path);
+  let safePath = sanitizePath(path);
+
+  // Defensa en profundidad: aunque el bucket "avatars" ya debería tener
+  // una policy de Storage que restrinja escritura a la propia carpeta
+  // del usuario, forzamos acá también el prefijo — así un error de
+  // configuración en esa policy no permite sobrescribir el avatar de
+  // otra persona.
+  if (bucket === 'avatars' && !safePath.startsWith(`${userId}/`)) {
+    const err = new Error('Ruta de archivo no autorizada para este usuario');
+    err.statusCode = 403;
+    throw err;
+  }
+
   const supabase = getUserClient(accessToken);
 
   const { data, error } = await supabase.storage.from(bucket).createSignedUploadUrl(safePath);

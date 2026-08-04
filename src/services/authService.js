@@ -59,6 +59,23 @@ async function logout(accessToken) {
   }
 }
 
+/**
+ * Intercambia un refresh_token por un access_token nuevo. Supabase rota
+ * el refresh_token en cada uso (uno nuevo, el viejo queda invalidado),
+ * así que si alguien roba un refresh_token de una cookie vieja/filtrada,
+ * usarlo una vez ya deja al legítimo dueño con un token distinto la
+ * próxima vez -- eso es lo que detecta el robo, no lo que lo previene,
+ * pero es la señal que da pie a revocar todo si hace falta.
+ */
+async function refresh(refreshToken) {
+  const client = getAnonClient();
+  const { data, error } = await client.auth.refreshSession({ refresh_token: refreshToken });
+  if (error || !data.session) {
+    return { ok: false, error: error?.message || 'Sesion invalida' };
+  }
+  return { ok: true, session: data.session, user: { id: data.user.id, email: data.user.email } };
+}
+
 /** Devuelve el usuario actual a partir de un access_token valido. */
 async function getUserFromToken(accessToken) {
   if (!accessToken) return null;
@@ -81,9 +98,7 @@ function sessionCookieOptions(maxAgeSeconds) {
 }
 
 /**
- * ============================================================
  * OAuth (Google / GitHub) -- flujo PKCE server-side
- * ============================================================
  * El navegador nunca ve el code_verifier ni llama a supabase-js: solo
  * navega a /api/auth/oauth/:provider (redirige a Supabase) y vuelve a
  * /api/auth/callback (que ya deja la sesion en cookies httpOnly, igual
@@ -166,6 +181,7 @@ module.exports = {
   login,
   signUp,
   logout,
+  refresh,
   getUserFromToken,
   confirmFromTokens,
   sessionCookieOptions,

@@ -47,6 +47,13 @@ const env = {
     .map((s) => s.trim())
     .filter(Boolean),
 
+  // URL pública fija del sitio, para construir redirects (OAuth, etc.)
+  // sin depender del header Host de la petición entrante — un Host
+  // falsificado no debe poder decidir a dónde redirigimos al navegador
+  // (open redirect / host header injection). Por defecto, el primer
+  // origen permitido.
+  PUBLIC_APP_URL: optional('PUBLIC_APP_URL', null),
+
   COOKIE_SECRET: required('COOKIE_SECRET'),
   COOKIE_SECURE: optional('COOKIE_SECURE', 'true') === 'true',
 
@@ -72,7 +79,13 @@ const env = {
   // Webhook opcional (ej. Slack incoming webhook) para recibir alertas
   // de seguridad en tiempo real. Si no se define, las alertas solo
   // quedan en los logs (nivel warn/error).
-  ALERT_WEBHOOK_URL: optional('ALERT_WEBHOOK_URL', null),
+  // IPs bloqueadas manualmente (lista negra), separadas por coma.
+  IP_BLOCKLIST: optional('IP_BLOCKLIST', '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
 };
+
+if (!env.PUBLIC_APP_URL) env.PUBLIC_APP_URL = env.ALLOWED_ORIGINS[0];
 
 module.exports = env;

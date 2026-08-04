@@ -1,32 +1,16 @@
 'use strict';
 
 /**
- * ============================================================
- * api-client.js — reemplazo de @supabase/supabase-js en el navegador
- * ============================================================
- * Este archivo existe para que TODO el resto del frontend
- * (app-01-core.js ... app-21-onboarding.js) siga funcionando sin
- * cambios: siguen escribiendo `supabase.from('tabla').select().eq(...)`,
- * `supabase.rpc(...)`, `supabase.auth.*` y `supabase.storage.from(...)`
- * exactamente igual que antes.
- *
- * La diferencia es que, en vez de hablar con Supabase directo (con la
- * clave anon expuesta en el navegador), cada llamada termina en un
- * fetch() a `/api/...` de nuestro propio backend, que reenvía la
- * petición a Supabase desde el servidor usando el JWT de la sesión
- * (guardado en una cookie httpOnly que este archivo NUNCA lee ni
- * toca) — RLS se sigue aplicando igual que siempre.
- *
- * Debe cargarse ANTES de app-01-core.js y DESPUÉS de quitar el
- * <script> del CDN de supabase-js (ver index.html).
+ * api-client.js — reemplazo de @supabase/supabase-js en el navegador.
+ * Deja window.supabase con la misma API (.from/.rpc/.auth/.storage) que
+ * ya usan app-01-core.js...app-21-onboarding.js, pero cada llamada
+ * termina en fetch() a /api/... del propio backend en vez de hablar con
+ * Supabase directo. Cargar antes de app-01-core.js.
  */
 (function (global) {
-  const API_BASE = ''; // mismo origen: el frontend se sirve desde el mismo proyecto de Vercel
+  const API_BASE = ''; // mismo origen
 
-  /* ---------------------------------------------------------
-     CSRF: se pide una vez al cargar la página y se reenvía en
-     cada POST/PUT/PATCH/DELETE, igual que documenta el backend.
-  --------------------------------------------------------- */
+  // CSRF: se pide una vez y se reenvía en cada mutación.
   let csrfTokenPromise = null;
   function getCsrfToken() {
     if (!csrfTokenPromise) {
@@ -41,6 +25,20 @@
   const MUTATING = { POST: 1, PUT: 1, PATCH: 1, DELETE: 1 };
 
   async function apiFetch(path, options) {
+    return apiFetchInner(path, options, true);
+  }
+
+  let refreshInFlight = null;
+  function refreshSession() {
+    if (!refreshInFlight) {
+      refreshInFlight = apiFetchInner('/api/refresh', { method: 'POST' }, false).finally(() => {
+        refreshInFlight = null;
+      });
+    }
+    return refreshInFlight;
+  }
+
+  async function apiFetchInner(path, options, allowRefreshRetry) {
     options = options || {};
     const method = (options.method || 'GET').toUpperCase();
     const headers = Object.assign({}, options.headers || {});
@@ -62,6 +60,16 @@
       return { data: null, error: { message: 'Error de red', details: networkErr.message } };
     }
 
+    // El access token dura poco (1h); si expiró, intentamos renovarlo
+    // una vez con el refresh token (cookie httpOnly) y reintentamos la
+    // misma petición, para que el usuario no vea un logout inesperado.
+    if (res.status === 401 && allowRefreshRetry && path !== '/api/login' && path !== '/api/refresh') {
+      const refreshRes = await refreshSession();
+      if (!refreshRes.error) {
+        return apiFetchInner(path, options, false);
+      }
+    }
+
     let json = null;
     const text = await res.text();
     if (text) {
@@ -74,11 +82,8 @@
     return { data: json, error: null };
   }
 
-  /* ---------------------------------------------------------
-     Query builder compatible con supabase-js, traduce a la sintaxis
-     de filtros de PostgREST que espera /api/data/:resource
-     (col=eq.valor, order=col.asc, etc.) — ver src/services/supabaseGateway.js.
-  --------------------------------------------------------- */
+  // Query builder compatible con supabase-js -> filtros PostgREST
+  // (col=eq.valor, order=col.asc, etc.) para /api/data/:resource.
   function encodeValue(v) {
     if (v === null) return 'null';
     if (Array.isArray(v)) return v.map(String).join(',');
@@ -211,16 +216,12 @@
     finally(onFinally) { return this.then().finally(onFinally); }
   }
 
-  /* ---------------------------------------------------------
-     RPC
-  --------------------------------------------------------- */
+  // RPC
   function rpc(fnName, args) {
     return apiFetch('/api/rpc/' + encodeURIComponent(fnName), { method: 'POST', body: args || {} });
   }
 
-  /* ---------------------------------------------------------
-     Auth
-  --------------------------------------------------------- */
+  // Auth
   const authListeners = [];
 
   const auth = {
@@ -289,9 +290,7 @@
     },
   };
 
-  /* ---------------------------------------------------------
-     Storage
-  --------------------------------------------------------- */
+  // Storage
   let storagePublicBaseElem = null;
   function getStoragePublicBase() {
     if (!storagePublicBaseElem) {
