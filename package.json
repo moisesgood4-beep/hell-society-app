@@ -1,14 +1,14 @@
 {
-  "name": "he11society",
+  "name": "he11society-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "he11society: frontend estático + API Gateway (Fastify) hacia Supabase, integrados en un solo proyecto listo para Vercel. El navegador nunca habla con Supabase directamente.",
+  "description": "he11society: API Gateway (Fastify) hacia Supabase, para desplegar en Vercel. El navegador nunca habla con Supabase directamente.",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "vercel-build": "echo 'Nada que compilar (frontend estático + backend en JS plano) — Vercel solo necesita npm install'"
+    "vercel-build": "echo 'Nada que compilar (backend en JS plano) — Vercel solo necesita npm install'"
   },
   "dependencies": {
     "@fastify/cookie": "^9.4.0",
