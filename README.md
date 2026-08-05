@@ -146,3 +146,5 @@ a tu Supabase/Vercel reales desde acá):
 Ninguno de estos puntos es "puede que no funcione en general": es
 "probalo con tus datos reales antes de considerar esto cerrado",
 porque yo no tengo forma de hacerlo desde acá.
+ 
+ 
